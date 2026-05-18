@@ -1,0 +1,76 @@
+package com.example.passify.COUNTRY.service;
+
+import com.example.passify.COUNTRY.mapper.CountryMapper;
+import com.example.passify.COUNTRY.model.dto.CountryRequest;
+import com.example.passify.COUNTRY.model.dto.CountryResponse;
+import com.example.passify.COUNTRY.model.entity.Continent;
+import com.example.passify.COUNTRY.model.entity.Country;
+import com.example.passify.COUNTRY.repository.CountryRepository;
+import com.example.passify.EXCEPTION.ResourceNotFoundException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class CountryService {
+    @Autowired
+    private CountryRepository repository;
+
+    @Autowired
+    private CountryMapper mapper;
+
+    public List<CountryResponse> getAllCountries() {
+        List<Country> all = repository.findAll();
+        return mapper.toResponseList(all);
+    }
+
+    public CountryResponse getCountryById(Long id) {
+        Country country = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(id));
+        return mapper.toResponse(country);
+    }
+
+    public CountryResponse createCountry(CountryRequest request) {
+        Country entity = mapper.toEntity(request);
+        Country country = repository.save(entity);
+        return mapper.toResponse(country);
+    }
+
+    public CountryResponse updateCountry(Long id, CountryRequest request) {
+        Country country = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(id));
+
+        country.setName(request.getName());
+        country.setIsoCode(request.getIsoCode());
+        country.setCapital(request.getCapital());
+        country.setContinent(request.getContinent());
+        country.setCurrency(request.getCurrency());
+        country.setLanguage(request.getLanguage());
+        country.setFlagUrl(request.getFlagUrl());
+        country.setPopulation(request.getPopulation());
+
+        Country saved = repository.save(country);
+        return mapper.toResponse(saved);
+    }
+
+    public void deleteCountry(Long id) {
+        if(!repository.existsById(id)) throw  new ResourceNotFoundException(id);
+        repository.deleteById(id);
+    }
+
+    public List<CountryResponse> searchCountries(String name) {
+        List<Country> countries = repository.findByNameContainingIgnoreCase(name);
+        return mapper.toResponseList(countries);
+    }
+
+    public List<CountryResponse> getTopPopulatedCountries() {
+        List<Country> countries = repository.findTop5ByOrderByPopulationDesc();
+        return mapper.toResponseList(countries);
+    }
+
+    public long countByContinent(Continent continent) {
+        return repository.countByContinent(continent);
+    }
+
+}
