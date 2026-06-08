@@ -1,8 +1,19 @@
 package com.example.passify;
 
+import com.example.passify.airline.model.dto.AirlineRequest;
+import com.example.passify.airline.service.AirlineService;
 import com.example.passify.country.model.dto.CountryResponse;
 import com.example.passify.passport.model.dto.PassportRequest;
 import com.example.passify.passport.service.PassportService;
+import com.example.passify.review.model.dto.ReviewRequest;
+import com.example.passify.review.service.ReviewService;
+import com.example.passify.tag.model.dto.TagRequest;
+import com.example.passify.tag.model.entity.TagCategory;
+import com.example.passify.tag.service.TagService;
+import com.example.passify.travel_alert.model.dto.TravelAlertRequest;
+import com.example.passify.travel_alert.model.entity.AlertType;
+import com.example.passify.travel_alert.model.entity.Severity;
+import com.example.passify.travel_alert.service.TravelAlertService;
 import com.example.passify.trip.model.dto.TripRequest;
 import com.example.passify.trip.model.dto.TripResponse;
 import com.example.passify.trip.model.entity.Status;
@@ -21,9 +32,16 @@ import com.example.passify.user.model.dto.UserRequest;
 import com.example.passify.user.model.dto.UserResponse;
 import com.example.passify.user.model.entity.Role;
 import com.example.passify.user.service.UserService;
+import com.example.passify.visa_application.model.dto.VisaApplicationRequest;
+import com.example.passify.visa_application.model.entity.ApplicationStatus;
+import com.example.passify.visa_application.service.VisaApplicationService;
 import com.example.passify.visa_requirement.model.dto.VisaRequirementRequest;
 import com.example.passify.visa_requirement.model.entity.VisaType;
 import com.example.passify.visa_requirement.service.VisaRequirementService;
+import com.example.passify.wishlist.model.dto.WishlistRequest;
+import com.example.passify.wishlist.model.entity.Priority;
+import com.example.passify.wishlist.service.WishlistService;
+import lombok.val;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
@@ -49,6 +67,18 @@ public class PassifyApplication implements CommandLineRunner {
     private PassportService passportService;
     @Autowired
     private VisaRequirementService visaRequirementService;
+    @Autowired
+    private TravelAlertService travelAlertService;
+    @Autowired
+    private ReviewService reviewService;
+    @Autowired
+    private WishlistService wishlistService;
+    @Autowired
+    private VisaApplicationService visaApplicationService;
+    @Autowired
+    private AirlineService airlineService;
+    @Autowired
+    private TagService tagService;
 
     public static void main(String[] args) {
         SpringApplication.run(PassifyApplication.class, args);
@@ -163,7 +193,7 @@ public class PassifyApplication implements CommandLineRunner {
 
         System.out.println("\nDatabase seeded with initial trip entries!\n");
 
-        passportService.createPassport(new PassportRequest(
+        val passportM = passportService.createPassport(new PassportRequest(
                 max.getId(),
                 austria.getId(),
                 "P12345678",
@@ -202,5 +232,125 @@ public class PassifyApplication implements CommandLineRunner {
         ));
 
         System.out.println("\nDatabase seeded with initial visa requirements!\n");
+
+        travelAlertService.createAlert(new TravelAlertRequest(
+                japan.getId(),
+                Severity.LOW,
+                AlertType.NATURAL_DISASTER,
+                "Erdbebengefahr in Tokio",
+                "Leichte seismische Aktivität im Großraum Tokio. Bitte Notfallplan beachten.",
+                true,
+                LocalDate.of(2026, 1, 1),
+                LocalDate.of(2026, 12, 31)
+        ));
+
+        travelAlertService.createAlert(new TravelAlertRequest(
+                brasil.getId(),
+                Severity.MEDIUM,
+                AlertType.SAFETY,
+                "Erhöhte Taschendiebstahl-Gefahr",
+                "In touristischen Gebieten von Rio de Janeiro auf Wertsachen achten.",
+                true,
+                LocalDate.of(2026, 1, 1),
+                LocalDate.of(2026, 6, 30)
+        ));
+
+        System.out.println("\nDatabase seeded with initial travel alerts!\n");
+
+        reviewService.createReview(new ReviewRequest(
+                max.getId(),
+                japan.getId(),
+                5,
+                "Absolut beeindruckend!",
+                "Japan ist eines der schönsten Länder die ich je besucht habe. Kultur, Essen und Menschen sind einzigartig.",
+                LocalDate.of(2025, 10, 15)
+        ));
+
+        reviewService.createReview(new ReviewRequest(
+                anna.getId(),
+                brasil.getId(),
+                4,
+                "Wunderschön aber Vorsicht",
+                "Brasilien hat atemberaubende Natur und tolle Menschen. In Großstädten sollte man aber auf seine Sachen aufpassen.",
+                LocalDate.of(2025, 8, 20)
+        ));
+
+        System.out.println("\nDatabase seeded with initial reviews!\n");
+
+        wishlistService.addToWishlist(new WishlistRequest(
+                anna.getId(),
+                brasil.getId(),
+                Priority.HIGH,
+                2027,
+                "Karneval in Rio erleben!"
+        ));
+
+        wishlistService.addToWishlist(new WishlistRequest(
+                anna.getId(),
+                austria.getId(),
+                Priority.MEDIUM,
+                2026,
+                "Wien im Winter besuchen."
+        ));
+
+        System.out.println("\nDatabase seeded with initial wishlists!\n");
+
+        visaRequirementService.createRequirement(new VisaRequirementRequest(
+                austria.getId(),
+                brasil.getId(),
+                VisaType.VISA_REQUIRED,
+                30,
+                new BigDecimal("50.00"),
+                10,
+                List.of("Visum muss vor Reiseantritt beantragt werden")
+        ));
+
+        visaApplicationService.createApplication(new VisaApplicationRequest(
+                max.getId(),
+                passportM.getId(),
+                brasil.getId(),
+                ApplicationStatus.PENDING,
+                LocalDate.of(2026, 5, 1),
+                null,
+                null
+        ));
+
+        System.out.println("\nDatabase seeded with initial visa application!\n");
+
+        airlineService.createAirline(new AirlineRequest(
+                austria.getId(),
+                "Austrian Airlines",
+                "OS",
+                true
+        ));
+
+        airlineService.createAirline(new AirlineRequest(
+                japan.getId(),
+                "Japan Airlines",
+                "JL",
+                true
+        ));
+
+        airlineService.createAirline(new AirlineRequest(
+                brasil.getId(),
+                "LATAM Brasil",
+                "LA",
+                true
+        ));
+
+        System.out.println("\nDatabase seeded with initial airlines!\n");
+
+        val beach = tagService.createTag(new TagRequest("beach", TagCategory.ACTIVITY));
+        val mountains = tagService.createTag(new TagRequest("mountains", TagCategory.ACTIVITY));
+        val tropical = tagService.createTag(new TagRequest("tropical", TagCategory.CLIMATE));
+        val safe = tagService.createTag(new TagRequest("safe", TagCategory.SAFETY));
+
+        tagService.addTagToCountry(austria.getId(), mountains.getId());
+        tagService.addTagToCountry(austria.getId(), safe.getId());
+        tagService.addTagToCountry(japan.getId(), safe.getId());
+        tagService.addTagToCountry(brasil.getId(), beach.getId());
+        tagService.addTagToCountry(tropical.getId(), safe.getId());
+
+        System.out.println("\nDatabase seeded with initial tags!\n");
     }
 }

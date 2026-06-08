@@ -1,0 +1,86 @@
+package com.example.passify.wishlist.service;
+
+import com.example.passify.country.model.entity.Country;
+import com.example.passify.country.repository.CountryRepository;
+import com.example.passify.exception.DuplicateWishlistEntryException;
+import com.example.passify.exception.ResourceNotFoundException;
+import com.example.passify.user.model.entity.User;
+import com.example.passify.user.repository.UserRepository;
+import com.example.passify.wishlist.mapper.WishlistMapper;
+import com.example.passify.wishlist.model.dto.WishlistRequest;
+import com.example.passify.wishlist.model.dto.WishlistResponse;
+import com.example.passify.wishlist.model.entity.Priority;
+import com.example.passify.wishlist.model.entity.Wishlist;
+import com.example.passify.wishlist.repository.WishlistRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class WishlistService {
+
+    @Autowired
+    private WishlistRepository repository;
+
+    @Autowired
+    private WishlistMapper mapper;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private CountryRepository countryRepository;
+
+    public List<WishlistResponse> getWishlistByUser(Long userId) {
+        return mapper.toResponseList(repository.findByUserId(userId));
+    }
+
+    public WishlistResponse getWishlistEntryById(Long id) {
+        Wishlist wishlist = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(id));
+        return mapper.toResponse(wishlist);
+    }
+
+    public List<WishlistResponse> getByUserAndPriority(Long userId, Priority priority) {
+        return mapper.toResponseList(repository.findByUserIdAndPriority(userId, priority));
+    }
+
+    public List<WishlistResponse> getByUserAndTargetYear(Long userId, Integer targetYear) {
+        return mapper.toResponseList(repository.findByUserIdAndTargetYear(userId, targetYear));
+    }
+
+    public WishlistResponse addToWishlist(WishlistRequest request) {
+        if (repository.existsByUserIdAndCountryId(request.getUserId(), request.getCountryId())) {
+            throw new DuplicateWishlistEntryException(request.getUserId(), request.getCountryId());
+        }
+
+        User user = userRepository.findById(request.getUserId())
+                .orElseThrow(() -> new ResourceNotFoundException(request.getUserId()));
+
+        Country country = countryRepository.findById(request.getCountryId())
+                .orElseThrow(() -> new ResourceNotFoundException(request.getCountryId()));
+
+        Wishlist wishlist = mapper.toEntity(request);
+        wishlist.setUser(user);
+        wishlist.setCountry(country);
+
+        return mapper.toResponse(repository.save(wishlist));
+    }
+
+    public WishlistResponse updateWishlistEntry(Long id, WishlistRequest request) {
+        Wishlist wishlist = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(id));
+
+        wishlist.setPriority(request.getPriority());
+        wishlist.setTargetYear(request.getTargetYear());
+        wishlist.setNotes(request.getNotes());
+
+        return mapper.toResponse(repository.save(wishlist));
+    }
+
+    public void removeFromWishlist(Long id) {
+        if (!repository.existsById(id)) throw new ResourceNotFoundException(id);
+        repository.deleteById(id);
+    }
+}

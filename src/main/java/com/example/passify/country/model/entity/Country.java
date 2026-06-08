@@ -1,7 +1,11 @@
 package com.example.passify.country.model.entity;
 
+import com.example.passify.tag.model.entity.Tag;
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Getter
@@ -40,4 +44,12 @@ public class Country {
 
     @Column(nullable = false)
     private Long population;
+
+    @ManyToMany
+    @JoinTable(
+            name = "country_tag",
+            joinColumns = @JoinColumn(name = "country_id"),
+            inverseJoinColumns = @JoinColumn(name = "tag_id")
+    )
+    private List<Tag> tags = new ArrayList<>();
 }
