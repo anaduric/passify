@@ -6,6 +6,7 @@ import com.example.passify.trip.model.entity.Status;
 import com.example.passify.trip.service.TripService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,8 +21,14 @@ public class TripController {
     private TripService tripService;
 
     @GetMapping
-    public ResponseEntity<List<TripResponse>> getAllTrips() {
-        return ResponseEntity.ok(tripService.getAllTrips());
+    public ResponseEntity<List<TripResponse>> getAllTrips(@RequestParam(required = false) Status status, @RequestParam(required = false) Long userId, Pageable pageable) {
+        if (userId != null && status != null) {
+            return ResponseEntity.ok(tripService.getTripsByUserAndStatus(userId, status, pageable));
+        }
+        if (status != null) {
+            return ResponseEntity.ok(tripService.getTripsByStatus(status, pageable));
+        }
+        return ResponseEntity.ok(tripService.getAllTrips(pageable));
     }
 
     @GetMapping("/{id}")
@@ -40,8 +47,8 @@ public class TripController {
     }
 
     @GetMapping("/by-status")
-    public ResponseEntity<List<TripResponse>> getTripsByStatus(@RequestParam Status status) {
-        return ResponseEntity.ok(tripService.getTripsByStatus(status));
+    public ResponseEntity<List<TripResponse>> getTripsByStatus(@RequestParam Status status, Pageable pageable) {
+        return ResponseEntity.ok(tripService.getTripsByStatus(status, pageable));
     }
 
     @PostMapping

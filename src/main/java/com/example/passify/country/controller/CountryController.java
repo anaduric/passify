@@ -6,6 +6,7 @@ import com.example.passify.country.model.entity.Continent;
 import com.example.passify.country.service.CountryService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,8 +21,17 @@ public class CountryController {
     private CountryService countryService;
 
     @GetMapping
-    public ResponseEntity<List<CountryResponse>> getAllCountries() {
-        return ResponseEntity.ok(countryService.getAllCountries());
+    public ResponseEntity<List<CountryResponse>> getAllCountries(@RequestParam(required = false) Continent continent, @RequestParam(required = false) String name, Pageable pageable) {
+        if (continent != null && name != null) {
+            return ResponseEntity.ok(countryService.getCountriesByContinentAndName(continent, name, pageable));
+        }
+        if (continent != null) {
+            return ResponseEntity.ok(countryService.getCountriesByContinent(continent, pageable));
+        }
+        if (name != null) {
+            return ResponseEntity.ok(countryService.searchCountries(name, pageable));
+        }
+        return ResponseEntity.ok(countryService.getAllCountries(pageable));
     }
 
     @GetMapping("/{id}")

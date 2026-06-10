@@ -10,6 +10,7 @@ import com.example.passify.trip.repository.TripRepository;
 import com.example.passify.user.model.entity.User;
 import com.example.passify.user.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -26,8 +27,8 @@ public class TripService {
     @Autowired
     private UserRepository userRepository;
 
-    public List<TripResponse> getAllTrips() {
-        return mapper.toResponseList(repository.findAll());
+    public List<TripResponse> getAllTrips(Pageable pageable) {
+        return mapper.toResponseList(repository.findAll(pageable).getContent());
     }
 
     public TripResponse getTripById(Long id) {
@@ -40,8 +41,8 @@ public class TripService {
         return mapper.toResponseList(repository.findByUserId(userId));
     }
 
-    public List<TripResponse> getTripsByStatus(Status status) {
-        return mapper.toResponseList(repository.findByStatus(status));
+    public List<TripResponse> getTripsByStatus(Status status, Pageable pageable) {
+        return mapper.toResponseList(repository.findByStatus(status, pageable).getContent());
     }
 
     public List<TripResponse> searchTrips(String title) {
@@ -76,5 +77,9 @@ public class TripService {
     public void deleteTrip(Long id) {
         if (!repository.existsById(id)) throw new ResourceNotFoundException(id);
         repository.deleteById(id);
+    }
+
+    public List<TripResponse> getTripsByUserAndStatus(Long userId, Status status, Pageable pageable) {
+        return mapper.toResponseList(repository.findByUserIdAndStatus(userId, status, pageable).getContent());
     }
 }

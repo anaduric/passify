@@ -12,6 +12,7 @@ import com.example.passify.review.repository.ReviewRepository;
 import com.example.passify.user.model.entity.User;
 import com.example.passify.user.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -32,8 +33,8 @@ public class ReviewService {
     @Autowired
     private CountryRepository countryRepository;
 
-    public List<ReviewResponse> getAllReviews() {
-        return mapper.toResponseList(repository.findAll());
+    public List<ReviewResponse> getAllReviews(Pageable pageable) {
+        return mapper.toResponseList(repository.findAll(pageable).getContent());
     }
 
     public ReviewResponse getReviewById(Long id) {
@@ -84,5 +85,13 @@ public class ReviewService {
     public void deleteReview(Long id) {
         if (!repository.existsById(id)) throw new ResourceNotFoundException(id);
         repository.deleteById(id);
+    }
+
+    public List<ReviewResponse> getReviewsByCountry(Long countryId, Pageable pageable) {
+        return mapper.toResponseList(repository.findByCountryId(countryId, pageable).getContent());
+    }
+
+    public List<ReviewResponse> getReviewsByCountryAndRating(Long countryId, Integer rating, Pageable pageable) {
+        return mapper.toResponseList(repository.findByCountryIdAndRating(countryId, rating, pageable).getContent());
     }
 }

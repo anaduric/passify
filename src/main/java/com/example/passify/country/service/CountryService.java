@@ -8,6 +8,7 @@ import com.example.passify.country.model.entity.Country;
 import com.example.passify.country.repository.CountryRepository;
 import com.example.passify.exception.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -20,9 +21,8 @@ public class CountryService {
     @Autowired
     private CountryMapper mapper;
 
-    public List<CountryResponse> getAllCountries() {
-        List<Country> all = repository.findAll();
-        return mapper.toResponseList(all);
+    public List<CountryResponse> getAllCountries(Pageable pageable) {
+        return mapper.toResponseList(repository.findAll(pageable).getContent());
     }
 
     public CountryResponse getCountryById(Long id) {
@@ -71,6 +71,20 @@ public class CountryService {
 
     public long countByContinent(Continent continent) {
         return repository.countByContinent(continent);
+    }
+
+    public List<CountryResponse> getCountriesByContinentAndName(Continent continent, String name, Pageable pageable) {
+        return mapper.toResponseList(
+                repository.findByContinentAndNameContainingIgnoreCase(continent, name, pageable).getContent()
+        );
+    }
+
+    public List<CountryResponse> getCountriesByContinent(Continent continent, Pageable pageable) {
+        return mapper.toResponseList(repository.findByContinent(continent, pageable).getContent());
+    }
+
+    public List<CountryResponse> searchCountries(String name, Pageable pageable) {
+        return mapper.toResponseList(repository.findByNameContainingIgnoreCase(name, pageable).getContent());
     }
 
 }
