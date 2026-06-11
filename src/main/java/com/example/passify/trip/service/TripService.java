@@ -1,5 +1,6 @@
 package com.example.passify.trip.service;
 
+import com.example.passify.config.SecurityUtils;
 import com.example.passify.exception.ResourceNotFoundException;
 import com.example.passify.trip.mapper.TripMapper;
 import com.example.passify.trip.model.dto.TripRequest;
@@ -27,13 +28,32 @@ public class TripService {
     @Autowired
     private UserRepository userRepository;
 
-    public List<TripResponse> getAllTrips(Pageable pageable) {
+    @Autowired
+    private SecurityUtils securityUtils;
+
+    public List<TripResponse> getAllTrips(Status status, Long userId, Pageable pageable) {
+        Long currentUserId = securityUtils.isAdmin() ? userId : securityUtils.getCurrentUserId();
+
+        if (currentUserId != null && status != null) {
+            return getTripsByUserAndStatus(currentUserId, status, pageable);
+        }
+        if (status != null) {
+            return getTripsByStatus(status, pageable);
+        }
+        if (currentUserId != null) {
+            return mapper.toResponseList(repository.findByUserId(currentUserId));
+        }
         return mapper.toResponseList(repository.findAll(pageable).getContent());
     }
 
     public TripResponse getTripById(Long id) {
         Trip trip = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(id));
+
+        if (!securityUtils.isAdmin() &&
+                !trip.getUser().getId().equals(securityUtils.getCurrentUserId())) {
+            throw new ResourceNotFoundException(id);
+        }
         return mapper.toResponse(trip);
     }
 
@@ -63,6 +83,11 @@ public class TripService {
         Trip trip = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(id));
 
+        if (!securityUtils.isAdmin() &&
+                !trip.getUser().getId().equals(securityUtils.getCurrentUserId())) {
+            throw new ResourceNotFoundException(id);
+        }
+
         trip.setTitle(request.getTitle());
         trip.setDescription(request.getDescription());
         trip.setStartDate(request.getStartDate());
@@ -75,7 +100,13 @@ public class TripService {
     }
 
     public void deleteTrip(Long id) {
-        if (!repository.existsById(id)) throw new ResourceNotFoundException(id);
+        Trip trip = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(id));
+
+        if (!securityUtils.isAdmin() &&
+                !trip.getUser().getId().equals(securityUtils.getCurrentUserId())) {
+            throw new ResourceNotFoundException(id);
+        }
         repository.deleteById(id);
     }
 

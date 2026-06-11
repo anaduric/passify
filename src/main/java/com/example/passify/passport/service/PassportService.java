@@ -1,5 +1,6 @@
 package com.example.passify.passport.service;
 
+import com.example.passify.config.SecurityUtils;
 import com.example.passify.country.model.entity.Country;
 import com.example.passify.country.repository.CountryRepository;
 import com.example.passify.exception.ResourceNotFoundException;
@@ -31,13 +32,24 @@ public class PassportService {
     @Autowired
     private CountryRepository countryRepository;
 
+    @Autowired
+    private SecurityUtils securityUtils;
+
     public List<PassportResponse> getPassportsByUser(Long userId) {
+        if (!securityUtils.isAdmin() && !securityUtils.getCurrentUserId().equals(userId)) {
+            throw new ResourceNotFoundException(userId);
+        }
         return mapper.toResponseList(repository.findByUserId(userId));
     }
 
     public PassportResponse getPassportById(Long id) {
         Passport passport = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(id));
+
+        if (!securityUtils.isAdmin() &&
+                !passport.getUser().getId().equals(securityUtils.getCurrentUserId())) {
+            throw new ResourceNotFoundException(id);
+        }
         return mapper.toResponse(passport);
     }
 
@@ -63,6 +75,11 @@ public class PassportService {
         Passport passport = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(id));
 
+        if (!securityUtils.isAdmin() &&
+                !passport.getUser().getId().equals(securityUtils.getCurrentUserId())) {
+            throw new ResourceNotFoundException(id);
+        }
+
         Country country = countryRepository.findById(request.getCountryId())
                 .orElseThrow(() -> new ResourceNotFoundException(request.getCountryId()));
 
@@ -75,7 +92,13 @@ public class PassportService {
     }
 
     public void deletePassport(Long id) {
-        if (!repository.existsById(id)) throw new ResourceNotFoundException(id);
+        Passport passport = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(id));
+
+        if (!securityUtils.isAdmin() &&
+                !passport.getUser().getId().equals(securityUtils.getCurrentUserId())) {
+            throw new ResourceNotFoundException(id);
+        }
         repository.deleteById(id);
     }
 }

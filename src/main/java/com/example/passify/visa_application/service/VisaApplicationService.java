@@ -1,5 +1,6 @@
 package com.example.passify.visa_application.service;
 
+import com.example.passify.config.SecurityUtils;
 import com.example.passify.country.model.entity.Country;
 import com.example.passify.country.repository.CountryRepository;
 import com.example.passify.exception.PassportNotBelongToUserException;
@@ -44,17 +45,33 @@ public class VisaApplicationService {
     @Autowired
     private VisaRequirementRepository visaRequirementRepository;
 
+    @Autowired
+    private SecurityUtils securityUtils;
+
     public List<VisaApplicationResponse> getAllApplications() {
-        return mapper.toResponseList(repository.findAll());
+        if (securityUtils.isAdmin()) {
+            return mapper.toResponseList(repository.findAll());
+        }
+        return mapper.toResponseList(
+                repository.findByUserId(securityUtils.getCurrentUserId())
+        );
     }
 
     public VisaApplicationResponse getApplicationById(Long id) {
         VisaApplication application = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(id));
+
+        if (!securityUtils.isAdmin() &&
+                !application.getUser().getId().equals(securityUtils.getCurrentUserId())) {
+            throw new ResourceNotFoundException(id);
+        }
         return mapper.toResponse(application);
     }
 
     public List<VisaApplicationResponse> getApplicationsByUser(Long userId) {
+        if (!securityUtils.isAdmin() && !securityUtils.getCurrentUserId().equals(userId)) {
+            throw new ResourceNotFoundException(userId);
+        }
         return mapper.toResponseList(repository.findByUserId(userId));
     }
 
@@ -63,6 +80,9 @@ public class VisaApplicationService {
     }
 
     public List<VisaApplicationResponse> getApplicationsByUserAndStatus(Long userId, ApplicationStatus status) {
+        if (!securityUtils.isAdmin() && !securityUtils.getCurrentUserId().equals(userId)) {
+            throw new ResourceNotFoundException(userId);
+        }
         return mapper.toResponseList(repository.findByUserIdAndStatus(userId, status));
     }
 
@@ -102,6 +122,11 @@ public class VisaApplicationService {
         VisaApplication application = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(id));
 
+        if (!securityUtils.isAdmin() &&
+                !application.getUser().getId().equals(securityUtils.getCurrentUserId())) {
+            throw new ResourceNotFoundException(id);
+        }
+
         application.setStatus(status);
         application.setApprovalDate(approvalDate);
         application.setExpiryDate(expiryDate);
@@ -110,7 +135,13 @@ public class VisaApplicationService {
     }
 
     public void deleteApplication(Long id) {
-        if (!repository.existsById(id)) throw new ResourceNotFoundException(id);
+        VisaApplication application = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(id));
+
+        if (!securityUtils.isAdmin() &&
+                !application.getUser().getId().equals(securityUtils.getCurrentUserId())) {
+            throw new ResourceNotFoundException(id);
+        }
         repository.deleteById(id);
     }
 

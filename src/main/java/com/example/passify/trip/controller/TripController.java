@@ -21,14 +21,11 @@ public class TripController {
     private TripService tripService;
 
     @GetMapping
-    public ResponseEntity<List<TripResponse>> getAllTrips(@RequestParam(required = false) Status status, @RequestParam(required = false) Long userId, Pageable pageable) {
-        if (userId != null && status != null) {
-            return ResponseEntity.ok(tripService.getTripsByUserAndStatus(userId, status, pageable));
-        }
-        if (status != null) {
-            return ResponseEntity.ok(tripService.getTripsByStatus(status, pageable));
-        }
-        return ResponseEntity.ok(tripService.getAllTrips(pageable));
+    public ResponseEntity<List<TripResponse>> getAllTrips(
+            @RequestParam(required = false) Status status,
+            @RequestParam(required = false) Long userId,
+            Pageable pageable) {
+        return ResponseEntity.ok(tripService.getAllTrips(status, userId, pageable));
     }
 
     @GetMapping("/{id}")

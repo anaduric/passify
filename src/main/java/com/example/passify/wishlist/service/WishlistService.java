@@ -1,5 +1,6 @@
 package com.example.passify.wishlist.service;
 
+import com.example.passify.config.SecurityUtils;
 import com.example.passify.country.model.entity.Country;
 import com.example.passify.country.repository.CountryRepository;
 import com.example.passify.exception.DuplicateWishlistEntryException;
@@ -32,21 +33,38 @@ public class WishlistService {
     @Autowired
     private CountryRepository countryRepository;
 
+    @Autowired
+    private SecurityUtils securityUtils;
+
     public List<WishlistResponse> getWishlistByUser(Long userId) {
+        if (!securityUtils.isAdmin() && !securityUtils.getCurrentUserId().equals(userId)) {
+            throw new ResourceNotFoundException(userId);
+        }
         return mapper.toResponseList(repository.findByUserId(userId));
     }
 
     public WishlistResponse getWishlistEntryById(Long id) {
         Wishlist wishlist = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(id));
+
+        if (!securityUtils.isAdmin() &&
+                !wishlist.getUser().getId().equals(securityUtils.getCurrentUserId())) {
+            throw new ResourceNotFoundException(id);
+        }
         return mapper.toResponse(wishlist);
     }
 
     public List<WishlistResponse> getByUserAndPriority(Long userId, Priority priority) {
+        if (!securityUtils.isAdmin() && !securityUtils.getCurrentUserId().equals(userId)) {
+            throw new ResourceNotFoundException(userId);
+        }
         return mapper.toResponseList(repository.findByUserIdAndPriority(userId, priority));
     }
 
     public List<WishlistResponse> getByUserAndTargetYear(Long userId, Integer targetYear) {
+        if (!securityUtils.isAdmin() && !securityUtils.getCurrentUserId().equals(userId)) {
+            throw new ResourceNotFoundException(userId);
+        }
         return mapper.toResponseList(repository.findByUserIdAndTargetYear(userId, targetYear));
     }
 
@@ -72,6 +90,11 @@ public class WishlistService {
         Wishlist wishlist = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(id));
 
+        if (!securityUtils.isAdmin() &&
+                !wishlist.getUser().getId().equals(securityUtils.getCurrentUserId())) {
+            throw new ResourceNotFoundException(id);
+        }
+
         wishlist.setPriority(request.getPriority());
         wishlist.setTargetYear(request.getTargetYear());
         wishlist.setNotes(request.getNotes());
@@ -80,7 +103,13 @@ public class WishlistService {
     }
 
     public void removeFromWishlist(Long id) {
-        if (!repository.existsById(id)) throw new ResourceNotFoundException(id);
+        Wishlist wishlist = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(id));
+
+        if (!securityUtils.isAdmin() &&
+                !wishlist.getUser().getId().equals(securityUtils.getCurrentUserId())) {
+            throw new ResourceNotFoundException(id);
+        }
         repository.deleteById(id);
     }
 }
