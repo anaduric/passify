@@ -1,5 +1,8 @@
 package com.example.passify.review.service;
 
+import com.example.passify.activity_log.model.entity.Action;
+import com.example.passify.activity_log.service.ActivityLogService;
+import com.example.passify.config.SecurityUtils;
 import com.example.passify.country.model.entity.Country;
 import com.example.passify.country.repository.CountryRepository;
 import com.example.passify.exception.DuplicateReviewException;
@@ -32,6 +35,10 @@ public class ReviewService {
 
     @Autowired
     private CountryRepository countryRepository;
+    @Autowired
+    private ActivityLogService activityLogService;
+    @Autowired
+    private SecurityUtils securityUtils;
 
     public List<ReviewResponse> getAllReviews(Pageable pageable) {
         return mapper.toResponseList(repository.findAll(pageable).getContent());
@@ -67,7 +74,11 @@ public class ReviewService {
         review.setCountry(country);
         review.setCreatedAt(LocalDateTime.now());
 
-        return mapper.toResponse(repository.save(review));
+        Review saved = repository.save(review);
+
+        activityLogService.log(securityUtils.getCurrentUserId(), Action.CREATED, "Reviews", String.valueOf(saved.getId()));
+
+        return mapper.toResponse(saved);
     }
 
     public ReviewResponse updateReview(Long id, ReviewRequest request) {
@@ -79,12 +90,18 @@ public class ReviewService {
         review.setContent(request.getContent());
         review.setVisitedAt(request.getVisitedAt());
 
-        return mapper.toResponse(repository.save(review));
+        Review saved = repository.save(review);
+
+        activityLogService.log(securityUtils.getCurrentUserId(), Action.UPDATED, "Reviews", String.valueOf(saved.getId()));
+
+        return mapper.toResponse(saved);
     }
 
     public void deleteReview(Long id) {
         if (!repository.existsById(id)) throw new ResourceNotFoundException(id);
         repository.deleteById(id);
+
+        activityLogService.log(securityUtils.getCurrentUserId(), Action.DELETED, "Reviews", String.valueOf(id));
     }
 
     public List<ReviewResponse> getReviewsByCountry(Long countryId, Pageable pageable) {

@@ -1,5 +1,7 @@
 package com.example.passify.trip.service;
 
+import com.example.passify.activity_log.model.entity.Action;
+import com.example.passify.activity_log.service.ActivityLogService;
 import com.example.passify.config.SecurityUtils;
 import com.example.passify.exception.ResourceNotFoundException;
 import com.example.passify.trip.mapper.TripMapper;
@@ -30,6 +32,8 @@ public class TripService {
 
     @Autowired
     private SecurityUtils securityUtils;
+    @Autowired
+    private ActivityLogService activityLogService;
 
     public List<TripResponse> getAllTrips(Status status, Long userId, Pageable pageable) {
         Long currentUserId = securityUtils.isAdmin() ? userId : securityUtils.getCurrentUserId();
@@ -76,7 +80,11 @@ public class TripService {
         Trip trip = mapper.toEntity(request);
         trip.setUser(user);
 
-        return mapper.toResponse(repository.save(trip));
+        Trip saved = repository.save(trip);
+
+        activityLogService.log(securityUtils.getCurrentUserId(), Action.CREATED, "Trips", String.valueOf(saved.getId()));
+
+        return mapper.toResponse(saved);
     }
 
     public TripResponse updateTrip(Long id, TripRequest request) {
@@ -96,7 +104,11 @@ public class TripService {
         trip.setBudget(request.getBudget());
         trip.setCurrency(request.getCurrency());
 
-        return mapper.toResponse(repository.save(trip));
+        Trip saved = repository.save(trip);
+
+        activityLogService.log(securityUtils.getCurrentUserId(), Action.UPDATED, "Trips", String.valueOf(saved.getId()));
+
+        return mapper.toResponse(saved);
     }
 
     public void deleteTrip(Long id) {
@@ -108,6 +120,8 @@ public class TripService {
             throw new ResourceNotFoundException(id);
         }
         repository.deleteById(id);
+
+        activityLogService.log(securityUtils.getCurrentUserId(), Action.DELETED, "Trips", String.valueOf(id));
     }
 
     public List<TripResponse> getTripsByUserAndStatus(Long userId, Status status, Pageable pageable) {

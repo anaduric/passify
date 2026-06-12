@@ -46,12 +46,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
 @SpringBootApplication
+@EnableScheduling
+@EnableMethodSecurity
 public class PassifyApplication implements CommandLineRunner {
     @Autowired
     private CountryService countryService;

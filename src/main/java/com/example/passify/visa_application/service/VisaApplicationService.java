@@ -1,5 +1,7 @@
 package com.example.passify.visa_application.service;
 
+import com.example.passify.activity_log.model.entity.Action;
+import com.example.passify.activity_log.service.ActivityLogService;
 import com.example.passify.config.SecurityUtils;
 import com.example.passify.country.model.entity.Country;
 import com.example.passify.country.repository.CountryRepository;
@@ -47,6 +49,9 @@ public class VisaApplicationService {
 
     @Autowired
     private SecurityUtils securityUtils;
+
+    @Autowired
+    private ActivityLogService activityLogService;
 
     public List<VisaApplicationResponse> getAllApplications() {
         if (securityUtils.isAdmin()) {
@@ -114,7 +119,11 @@ public class VisaApplicationService {
         application.setPassport(passport);
         application.setCountry(country);
 
-        return mapper.toResponse(repository.save(application));
+        VisaApplication saved = repository.save(application);
+
+        activityLogService.log(securityUtils.getCurrentUserId(), Action.CREATED, "Visa Application", String.valueOf(saved.getId()));
+
+        return mapper.toResponse(saved);
     }
 
     public VisaApplicationResponse updateStatus(Long id, ApplicationStatus status,
@@ -131,7 +140,11 @@ public class VisaApplicationService {
         application.setApprovalDate(approvalDate);
         application.setExpiryDate(expiryDate);
 
-        return mapper.toResponse(repository.save(application));
+        VisaApplication saved = repository.save(application);
+
+        activityLogService.log(securityUtils.getCurrentUserId(), Action.UPDATED, "Visa Application", String.valueOf(saved.getId()));
+
+        return mapper.toResponse(saved);
     }
 
     public void deleteApplication(Long id) {
@@ -143,6 +156,7 @@ public class VisaApplicationService {
             throw new ResourceNotFoundException(id);
         }
         repository.deleteById(id);
+        activityLogService.log(securityUtils.getCurrentUserId(), Action.DELETED, "Visa Application", String.valueOf(id));
     }
 
     public void expireOldApplications() {

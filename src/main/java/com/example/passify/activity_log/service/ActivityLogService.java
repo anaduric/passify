@@ -27,6 +27,8 @@ public class ActivityLogService {
     private UserRepository userRepository;
 
     public void log(Long userId, Action action, String entityType, String entityId) {
+        if (userId == null) return;
+
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException(userId));
 

@@ -1,5 +1,7 @@
 package com.example.passify.wishlist.service;
 
+import com.example.passify.activity_log.model.entity.Action;
+import com.example.passify.activity_log.service.ActivityLogService;
 import com.example.passify.config.SecurityUtils;
 import com.example.passify.country.model.entity.Country;
 import com.example.passify.country.repository.CountryRepository;
@@ -35,6 +37,9 @@ public class WishlistService {
 
     @Autowired
     private SecurityUtils securityUtils;
+
+    @Autowired
+    private ActivityLogService activityLogService;
 
     public List<WishlistResponse> getWishlistByUser(Long userId) {
         if (!securityUtils.isAdmin() && !securityUtils.getCurrentUserId().equals(userId)) {
@@ -83,7 +88,11 @@ public class WishlistService {
         wishlist.setUser(user);
         wishlist.setCountry(country);
 
-        return mapper.toResponse(repository.save(wishlist));
+        Wishlist saved = repository.save(wishlist);
+
+        activityLogService.log(securityUtils.getCurrentUserId(), Action.CREATED, "Visa Application", String.valueOf(saved.getId()));
+
+        return mapper.toResponse(saved);
     }
 
     public WishlistResponse updateWishlistEntry(Long id, WishlistRequest request) {
@@ -99,7 +108,11 @@ public class WishlistService {
         wishlist.setTargetYear(request.getTargetYear());
         wishlist.setNotes(request.getNotes());
 
-        return mapper.toResponse(repository.save(wishlist));
+        Wishlist saved = repository.save(wishlist);
+
+        activityLogService.log(securityUtils.getCurrentUserId(), Action.UPDATED, "Visa Application", String.valueOf(saved.getId()));
+
+        return mapper.toResponse(saved);
     }
 
     public void removeFromWishlist(Long id) {
@@ -111,5 +124,6 @@ public class WishlistService {
             throw new ResourceNotFoundException(id);
         }
         repository.deleteById(id);
+        activityLogService.log(securityUtils.getCurrentUserId(), Action.DELETED, "Visa Application", String.valueOf(id));
     }
 }

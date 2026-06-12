@@ -1,5 +1,7 @@
 package com.example.passify.passport.service;
 
+import com.example.passify.activity_log.model.entity.Action;
+import com.example.passify.activity_log.service.ActivityLogService;
 import com.example.passify.config.SecurityUtils;
 import com.example.passify.country.model.entity.Country;
 import com.example.passify.country.repository.CountryRepository;
@@ -35,6 +37,9 @@ public class PassportService {
     @Autowired
     private SecurityUtils securityUtils;
 
+    @Autowired
+    private ActivityLogService activityLogService;
+
     public List<PassportResponse> getPassportsByUser(Long userId) {
         if (!securityUtils.isAdmin() && !securityUtils.getCurrentUserId().equals(userId)) {
             throw new ResourceNotFoundException(userId);
@@ -68,7 +73,11 @@ public class PassportService {
         passport.setUser(user);
         passport.setCountry(country);
 
-        return mapper.toResponse(repository.save(passport));
+        Passport saved = repository.save(passport);
+
+        activityLogService.log(securityUtils.getCurrentUserId(), Action.CREATED, "Passport", String.valueOf(saved.getId()));
+
+        return mapper.toResponse(saved);
     }
 
     public PassportResponse updatePassport(Long id, PassportRequest request) {
@@ -88,7 +97,11 @@ public class PassportService {
         passport.setExpiryDate(request.getExpiryDate());
         passport.setIsMain(request.getIsMain());
 
-        return mapper.toResponse(repository.save(passport));
+        Passport saved = repository.save(passport);
+
+        activityLogService.log(securityUtils.getCurrentUserId(), Action.UPDATED, "Passport", String.valueOf(saved.getId()));
+
+        return mapper.toResponse(saved);
     }
 
     public void deletePassport(Long id) {
@@ -100,5 +113,7 @@ public class PassportService {
             throw new ResourceNotFoundException(id);
         }
         repository.deleteById(id);
+
+        activityLogService.log(securityUtils.getCurrentUserId(), Action.DELETED, "Passport", String.valueOf(id));
     }
 }

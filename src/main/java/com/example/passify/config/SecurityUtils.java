@@ -14,7 +14,11 @@ public class SecurityUtils {
     }
 
     public Long getCurrentUserId() {
-        return getCurrentUser().getId();
+        try {
+            return getCurrentUser().getId();
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     public boolean isAdmin() {
