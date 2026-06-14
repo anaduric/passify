@@ -5,5 +5,5 @@ public enum AlertType {
     HEALTH,
     NATURAL_DISASTER,
     POLITICAL,
-    STRIKE
+    WEATHER, STRIKE
 }

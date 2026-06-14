@@ -4,5 +4,5 @@ public enum TagCategory {
     CLIMATE,
     ACTIVITY,
     CULTURE,
-    SAFETY
+    NATURE, SAFETY
 }
