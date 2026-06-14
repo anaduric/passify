@@ -12,7 +12,9 @@ import java.util.Map;
 @Repository
 public interface TripEntryRepository extends JpaRepository<TripEntry, Long> {
     List<TripEntry> findByTripId(Long tripId);
+
     List<TripEntry> findByCountryId(Long countryId);
+
     List<TripEntry> findByPurpose(Purpose purpose);
 
     @Query("SELECT te.country.name as countryName, COUNT(te) as visitCount " +

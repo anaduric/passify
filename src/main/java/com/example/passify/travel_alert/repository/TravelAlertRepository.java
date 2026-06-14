@@ -12,9 +12,13 @@ import java.util.List;
 @Repository
 public interface TravelAlertRepository extends JpaRepository<TravelAlert, Long> {
     List<TravelAlert> findByCountryId(Long countryId);
+
     List<TravelAlert> findByIsActive(Boolean isActive);
+
     List<TravelAlert> findBySeverity(Severity severity);
+
     List<TravelAlert> findByAlertType(AlertType alertType);
+
     List<TravelAlert> findByIsActiveAndValidUntilBefore(Boolean isActive, LocalDate date);
 
     boolean existsByCountryId(Long id);

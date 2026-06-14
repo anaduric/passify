@@ -54,8 +54,7 @@ public class PassportService {
             throw new UnauthorizedAccessException("Sicherheitsverletzung: Du hast keine Berechtigung, auf den Pfad von User " + userId + " zuzugreifen!");
         }
 
-        Passport passport = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        Passport passport = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
 
         if (!passport.getUser().getId().equals(userId)) {
             throw new UnauthorizedAccessException("Pfad-Konflikt: Der Pass mit der ID " + id + " gehört nicht zum User-Pfad /users/" + userId);
@@ -77,11 +76,9 @@ public class PassportService {
             throw new UnauthorizedAccessException("Sicherheitsverletzung: Du darfst keine Pässe für andere User erstellen!");
         }
 
-        User user = userRepository.findById(request.getUserId())
-                .orElseThrow(() -> new ResourceNotFoundException(request.getUserId()));
+        User user = userRepository.findById(request.getUserId()).orElseThrow(() -> new ResourceNotFoundException(request.getUserId()));
 
-        Country country = countryRepository.findById(request.getCountryId())
-                .orElseThrow(() -> new ResourceNotFoundException(request.getCountryId()));
+        Country country = countryRepository.findById(request.getCountryId()).orElseThrow(() -> new ResourceNotFoundException(request.getCountryId()));
 
         Passport passport = mapper.toEntity(request);
         passport.setUser(user);
@@ -95,8 +92,7 @@ public class PassportService {
     }
 
     public PassportResponse updatePassport(Long userId, Long id, PassportRequest request) {
-        Passport passport = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        Passport passport = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
 
         if (!securityUtils.isAdmin() && !passport.getUser().getId().equals(securityUtils.getCurrentUserId())) {
             throw new UnauthorizedAccessException("Sicherheitsverletzung: Du darfst diesen Pass nicht bearbeiten!");
@@ -106,8 +102,7 @@ public class PassportService {
             throw new UnauthorizedAccessException("Pfad-Konflikt: Der zu bearbeitende Pass gehört nicht zum User mit der ID " + userId);
         }
 
-        Country country = countryRepository.findById(request.getCountryId())
-                .orElseThrow(() -> new ResourceNotFoundException(request.getCountryId()));
+        Country country = countryRepository.findById(request.getCountryId()).orElseThrow(() -> new ResourceNotFoundException(request.getCountryId()));
 
         passport.setCountry(country);
         passport.setPassportNumber(request.getPassportNumber());
@@ -122,8 +117,7 @@ public class PassportService {
     }
 
     public void deletePassport(Long userId, Long id) {
-        Passport passport = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        Passport passport = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
 
         if (!securityUtils.isAdmin() && !passport.getUser().getId().equals(securityUtils.getCurrentUserId())) {
             throw new UnauthorizedAccessException("Sicherheitsverletzung: Du darfst diesen Pass nicht löschen!");

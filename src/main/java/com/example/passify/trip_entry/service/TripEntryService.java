@@ -41,12 +41,9 @@ public class TripEntryService {
     private ActivityLogService activityLogService;
 
     public List<TripEntryResponse> getEntriesByTrip(Long tripId) {
-        Trip trip = tripRepository.findById(tripId)
-                .orElseThrow(() -> new ResourceNotFoundException(tripId));
+        Trip trip = tripRepository.findById(tripId).orElseThrow(() -> new ResourceNotFoundException(tripId));
 
-        if (securityUtils.getCurrentUserId() != null &&
-                !securityUtils.isAdmin() &&
-                !trip.getUser().getId().equals(securityUtils.getCurrentUserId())) {
+        if (securityUtils.getCurrentUserId() != null && !securityUtils.isAdmin() && !trip.getUser().getId().equals(securityUtils.getCurrentUserId())) {
             throw new UnauthorizedAccessException("Sicherheitsverletzung: Du bist nicht berechtigt, die Einträge dieses Trips einzusehen!");
         }
 
@@ -54,12 +51,9 @@ public class TripEntryService {
     }
 
     public TripEntryResponse getEntryById(Long tripId, Long id) {
-        TripEntry entry = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        TripEntry entry = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
 
-        if (securityUtils.getCurrentUserId() != null &&
-                !securityUtils.isAdmin() &&
-                !entry.getTrip().getUser().getId().equals(securityUtils.getCurrentUserId())) {
+        if (securityUtils.getCurrentUserId() != null && !securityUtils.isAdmin() && !entry.getTrip().getUser().getId().equals(securityUtils.getCurrentUserId())) {
             throw new UnauthorizedAccessException("Sicherheitsverletzung: Du hast keine Berechtigung für diesen Reiseeintrag!");
         }
 
@@ -71,17 +65,13 @@ public class TripEntryService {
     }
 
     public TripEntryResponse createEntry(TripEntryRequest request) {
-        Trip trip = tripRepository.findById(request.getTripId())
-                .orElseThrow(() -> new ResourceNotFoundException(request.getTripId()));
+        Trip trip = tripRepository.findById(request.getTripId()).orElseThrow(() -> new ResourceNotFoundException(request.getTripId()));
 
-        if (securityUtils.getCurrentUserId() != null &&
-                !securityUtils.isAdmin() &&
-                !trip.getUser().getId().equals(securityUtils.getCurrentUserId())) {
+        if (securityUtils.getCurrentUserId() != null && !securityUtils.isAdmin() && !trip.getUser().getId().equals(securityUtils.getCurrentUserId())) {
             throw new UnauthorizedAccessException("Sicherheitsverletzung: Du darfst keine Einträge für fremde Trips erstellen!");
         }
 
-        Country country = countryRepository.findById(request.getCountryId())
-                .orElseThrow(() -> new ResourceNotFoundException(request.getCountryId()));
+        Country country = countryRepository.findById(request.getCountryId()).orElseThrow(() -> new ResourceNotFoundException(request.getCountryId()));
 
         TripEntry entry = mapper.toEntity(request);
         entry.setTrip(trip);
@@ -94,12 +84,9 @@ public class TripEntryService {
     }
 
     public TripEntryResponse updateEntry(Long tripId, Long id, TripEntryRequest request) {
-        TripEntry entry = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        TripEntry entry = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
 
-        if (securityUtils.getCurrentUserId() != null &&
-                !securityUtils.isAdmin() &&
-                !entry.getTrip().getUser().getId().equals(securityUtils.getCurrentUserId())) {
+        if (securityUtils.getCurrentUserId() != null && !securityUtils.isAdmin() && !entry.getTrip().getUser().getId().equals(securityUtils.getCurrentUserId())) {
             throw new UnauthorizedAccessException("Sicherheitsverletzung: Du darfst diesen Reiseeintrag nicht bearbeiten!");
         }
 
@@ -107,8 +94,7 @@ public class TripEntryService {
             throw new UnauthorizedAccessException("Pfad-Konflikt: Dieser Reiseeintrag gehört nicht zum angegebenen Trip-Pfad /trips/" + tripId);
         }
 
-        Country country = countryRepository.findById(request.getCountryId())
-                .orElseThrow(() -> new ResourceNotFoundException(request.getCountryId()));
+        Country country = countryRepository.findById(request.getCountryId()).orElseThrow(() -> new ResourceNotFoundException(request.getCountryId()));
 
         entry.setCountry(country);
         entry.setArrival(request.getArrival());
@@ -124,12 +110,9 @@ public class TripEntryService {
     }
 
     public void deleteEntry(Long tripId, Long id) {
-        TripEntry entry = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        TripEntry entry = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
 
-        if (securityUtils.getCurrentUserId() != null &&
-                !securityUtils.isAdmin() &&
-                !entry.getTrip().getUser().getId().equals(securityUtils.getCurrentUserId())) {
+        if (securityUtils.getCurrentUserId() != null && !securityUtils.isAdmin() && !entry.getTrip().getUser().getId().equals(securityUtils.getCurrentUserId())) {
             throw new UnauthorizedAccessException("Sicherheitsverletzung: Du darfst diesen Reiseeintrag nicht löschen!");
         }
 

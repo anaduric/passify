@@ -22,15 +22,13 @@ public class UserProfileController {
     }
 
     @PostMapping
-    public ResponseEntity<UserProfileResponse> createProfile(@PathVariable Long userId,
-                                                             @Valid @RequestBody UserProfileRequest request) {
+    public ResponseEntity<UserProfileResponse> createProfile(@PathVariable Long userId, @Valid @RequestBody UserProfileRequest request) {
         request.setUserId(userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(userProfileService.createProfile(request));
     }
 
     @PutMapping
-    public ResponseEntity<UserProfileResponse> updateProfile(@PathVariable Long userId,
-                                                             @Valid @RequestBody UserProfileRequest request) {
+    public ResponseEntity<UserProfileResponse> updateProfile(@PathVariable Long userId, @Valid @RequestBody UserProfileRequest request) {
         return ResponseEntity.ok(userProfileService.updateProfile(userId, request));
     }
 

@@ -30,14 +30,12 @@ public class AirlineService {
     }
 
     public AirlineResponse getAirlineById(Long id) {
-        Airline airline = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        Airline airline = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
         return mapper.toResponse(airline);
     }
 
     public AirlineResponse getByIataCode(String iataCode) {
-        Airline airline = repository.findByIataCode(iataCode)
-                .orElseThrow(() -> new ResourceNotFoundException(0L));
+        Airline airline = repository.findByIataCode(iataCode).orElseThrow(() -> new ResourceNotFoundException(0L));
         return mapper.toResponse(airline);
     }
 
@@ -50,8 +48,7 @@ public class AirlineService {
     }
 
     public AirlineResponse createAirline(AirlineRequest request) {
-        Country country = countryRepository.findById(request.getCountryId())
-                .orElseThrow(() -> new ResourceNotFoundException(request.getCountryId()));
+        Country country = countryRepository.findById(request.getCountryId()).orElseThrow(() -> new ResourceNotFoundException(request.getCountryId()));
 
         Airline airline = mapper.toEntity(request);
         airline.setCountry(country);
@@ -60,11 +57,9 @@ public class AirlineService {
     }
 
     public AirlineResponse updateAirline(Long id, AirlineRequest request) {
-        Airline airline = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        Airline airline = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
 
-        Country country = countryRepository.findById(request.getCountryId())
-                .orElseThrow(() -> new ResourceNotFoundException(request.getCountryId()));
+        Country country = countryRepository.findById(request.getCountryId()).orElseThrow(() -> new ResourceNotFoundException(request.getCountryId()));
 
         airline.setCountry(country);
         airline.setName(request.getName());

@@ -56,8 +56,7 @@ public class TravelAlertController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<TravelAlertResponse> updateAlert(@PathVariable Long id,
-                                                           @Valid @RequestBody TravelAlertRequest request) {
+    public ResponseEntity<TravelAlertResponse> updateAlert(@PathVariable Long id, @Valid @RequestBody TravelAlertRequest request) {
         return ResponseEntity.ok(travelAlertService.updateAlert(id, request));
     }
 

@@ -63,17 +63,13 @@ public class VisaApplicationService {
         if (securityUtils.isAdmin()) {
             return mapper.toResponseList(repository.findAll());
         }
-        return mapper.toResponseList(
-                repository.findByUserId(securityUtils.getCurrentUserId())
-        );
+        return mapper.toResponseList(repository.findByUserId(securityUtils.getCurrentUserId()));
     }
 
     public VisaApplicationResponse getApplicationById(Long id) {
-        VisaApplication application = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        VisaApplication application = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
 
-        if (isSecurityContextPresent() && !securityUtils.isAdmin() &&
-                !application.getUser().getId().equals(securityUtils.getCurrentUserId())) {
+        if (isSecurityContextPresent() && !securityUtils.isAdmin() && !application.getUser().getId().equals(securityUtils.getCurrentUserId())) {
             throw new ResourceNotFoundException(id);
         }
         return mapper.toResponse(application);
@@ -102,34 +98,26 @@ public class VisaApplicationService {
 
     public VisaApplicationResponse createApplication(VisaApplicationRequest request) {
         if (isSecurityContextPresent()) {
-            if (securityUtils.getCurrentUserId() != null &&
-                    !securityUtils.isAdmin() &&
-                    !request.getUserId().equals(securityUtils.getCurrentUserId())) {
+            if (securityUtils.getCurrentUserId() != null && !securityUtils.isAdmin() && !request.getUserId().equals(securityUtils.getCurrentUserId())) {
                 throw new UnauthorizedAccessException("Sicherheitsverletzung: Du darfst keine Anträge für andere Personen einreichen!");
             }
         }
 
-        User user = userRepository.findById(request.getUserId())
-                .orElseThrow(() -> new ResourceNotFoundException(request.getUserId()));
+        User user = userRepository.findById(request.getUserId()).orElseThrow(() -> new ResourceNotFoundException(request.getUserId()));
 
-        Passport passport = passportRepository.findById(request.getPassportId())
-                .orElseThrow(() -> new ResourceNotFoundException(request.getPassportId()));
+        Passport passport = passportRepository.findById(request.getPassportId()).orElseThrow(() -> new ResourceNotFoundException(request.getPassportId()));
 
         if (!passport.getUser().getId().equals(request.getUserId())) {
             throw new PassportNotBelongToUserException(request.getPassportId(), request.getUserId());
         }
 
-        Country country = countryRepository.findById(request.getCountryId())
-                .orElseThrow(() -> new ResourceNotFoundException(request.getCountryId()));
+        Country country = countryRepository.findById(request.getCountryId()).orElseThrow(() -> new ResourceNotFoundException(request.getCountryId()));
 
-        visaRequirementRepository
-                .findByFromCountryIdAndToCountryId(passport.getCountry().getId(), request.getCountryId())
-                .ifPresent(requirement -> {
-                    if (requirement.getVisaType() == VisaType.VISA_FREE) {
-                        throw new VisaNotRequiredException(
-                                passport.getCountry().getId(), request.getCountryId());
-                    }
-                });
+        visaRequirementRepository.findByFromCountryIdAndToCountryId(passport.getCountry().getId(), request.getCountryId()).ifPresent(requirement -> {
+            if (requirement.getVisaType() == VisaType.VISA_FREE) {
+                throw new VisaNotRequiredException(passport.getCountry().getId(), request.getCountryId());
+            }
+        });
 
         VisaApplication application = mapper.toEntity(request);
         application.setUser(user);
@@ -150,10 +138,8 @@ public class VisaApplicationService {
         return mapper.toResponse(saved);
     }
 
-    public VisaApplicationResponse updateStatus(Long id, ApplicationStatus status,
-                                                LocalDate approvalDate, LocalDate expiryDate) {
-        VisaApplication application = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+    public VisaApplicationResponse updateStatus(Long id, ApplicationStatus status, LocalDate approvalDate, LocalDate expiryDate) {
+        VisaApplication application = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
 
         if (isSecurityContextPresent() && !securityUtils.isAdmin()) {
             throw new UnauthorizedAccessException("Sicherheitsverletzung: Nur Administratoren dürfen den Status von Visa-Anträgen ändern!");
@@ -172,11 +158,9 @@ public class VisaApplicationService {
     }
 
     public void deleteApplication(Long id) {
-        VisaApplication application = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        VisaApplication application = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
 
-        if (isSecurityContextPresent() && !securityUtils.isAdmin() &&
-                !application.getUser().getId().equals(securityUtils.getCurrentUserId())) {
+        if (isSecurityContextPresent() && !securityUtils.isAdmin() && !application.getUser().getId().equals(securityUtils.getCurrentUserId())) {
             throw new ResourceNotFoundException(id);
         }
         repository.deleteById(id);
@@ -186,8 +170,7 @@ public class VisaApplicationService {
     }
 
     public void expireOldApplications() {
-        List<VisaApplication> expired = repository.findByStatusAndExpiryDateBefore(
-                ApplicationStatus.APPROVED, LocalDate.now());
+        List<VisaApplication> expired = repository.findByStatusAndExpiryDateBefore(ApplicationStatus.APPROVED, LocalDate.now());
         expired.forEach(a -> a.setStatus(ApplicationStatus.EXPIRED));
         repository.saveAll(expired);
         System.out.println(expired.size() + " Visa-Anträge auf EXPIRED gesetzt.");

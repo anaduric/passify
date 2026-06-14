@@ -16,10 +16,15 @@ import java.util.Optional;
 @Repository
 public interface VisaRequirementRepository extends JpaRepository<VisaRequirement, Long> {
     Page<VisaRequirement> findByFromCountryId(Long fromCountryId, Pageable pageable);
+
     Page<VisaRequirement> findByToCountryId(Long toCountryId, Pageable pageable);
+
     Page<VisaRequirement> findByVisaType(VisaType visaType, Pageable pageable);
+
     Page<VisaRequirement> findByFromCountryIdAndVisaType(Long fromCountryId, VisaType visaType, Pageable pageable);
+
     Optional<VisaRequirement> findByFromCountryIdAndToCountryId(Long fromCountryId, Long toCountryId);
+
     boolean existsByFromCountryIdAndToCountryId(Long fromCountryId, Long toCountryId);
 
     @Query("SELECT vr.fromCountry.name as countryName, COUNT(vr) as visaFreeCount " +
@@ -34,5 +39,6 @@ public interface VisaRequirementRepository extends JpaRepository<VisaRequirement
     List<Map<String, Object>> findReachableCountries(@Param("passportIsoCode") String passportIsoCode);
 
     boolean existsByFromCountryId(Long id);
+
     boolean existsByToCountryId(Long id);
 }

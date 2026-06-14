@@ -48,8 +48,7 @@ public class ReviewService {
     }
 
     public ReviewResponse getReviewById(Long id) {
-        Review review = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        Review review = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
         return mapper.toResponse(review);
     }
 
@@ -70,11 +69,9 @@ public class ReviewService {
             throw new DuplicateReviewException(request.getUserId(), request.getCountryId());
         }
 
-        User user = userRepository.findById(request.getUserId())
-                .orElseThrow(() -> new ResourceNotFoundException(request.getUserId()));
+        User user = userRepository.findById(request.getUserId()).orElseThrow(() -> new ResourceNotFoundException(request.getUserId()));
 
-        Country country = countryRepository.findById(request.getCountryId())
-                .orElseThrow(() -> new ResourceNotFoundException(request.getCountryId()));
+        Country country = countryRepository.findById(request.getCountryId()).orElseThrow(() -> new ResourceNotFoundException(request.getCountryId()));
 
         Review review = mapper.toEntity(request);
         review.setUser(user);
@@ -89,8 +86,7 @@ public class ReviewService {
     }
 
     public ReviewResponse updateReview(Long id, ReviewRequest request) {
-        Review review = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        Review review = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
 
         if (!securityUtils.isAdmin() && !review.getUser().getId().equals(securityUtils.getCurrentUserId())) {
             throw new UnauthorizedAccessException("Du bist nicht berechtigt, dieses Review zu bearbeiten!");
@@ -109,8 +105,7 @@ public class ReviewService {
     }
 
     public void deleteReview(Long id) {
-        Review review = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        Review review = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
 
         if (!securityUtils.isAdmin() && !review.getUser().getId().equals(securityUtils.getCurrentUserId())) {
             throw new UnauthorizedAccessException("Du bist nicht berechtigt, dieses Review zu löschen!");

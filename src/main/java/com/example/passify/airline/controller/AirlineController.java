@@ -49,8 +49,7 @@ public class AirlineController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<AirlineResponse> updateAirline(@PathVariable Long id,
-                                                         @Valid @RequestBody AirlineRequest request) {
+    public ResponseEntity<AirlineResponse> updateAirline(@PathVariable Long id, @Valid @RequestBody AirlineRequest request) {
         return ResponseEntity.ok(airlineService.updateAirline(id, request));
     }
 

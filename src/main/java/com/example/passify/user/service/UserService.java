@@ -63,18 +63,14 @@ public class UserService {
         if (securityUtils.isAdmin()) {
             return mapper.toResponseList(repository.findAll());
         }
-        return List.of(mapper.toResponse(
-                repository.findById(securityUtils.getCurrentUserId())
-                        .orElseThrow(() -> new ResourceNotFoundException(securityUtils.getCurrentUserId()))
-        ));
+        return List.of(mapper.toResponse(repository.findById(securityUtils.getCurrentUserId()).orElseThrow(() -> new ResourceNotFoundException(securityUtils.getCurrentUserId()))));
     }
 
     public UserResponse getUserById(Long id) {
         if (!securityUtils.isAdmin() && !securityUtils.getCurrentUserId().equals(id)) {
             throw new ResourceNotFoundException(id);
         }
-        User user = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        User user = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
         return mapper.toResponse(user);
     }
 
@@ -89,8 +85,7 @@ public class UserService {
         if (!securityUtils.isAdmin() && !securityUtils.getCurrentUserId().equals(id)) {
             throw new ResourceNotFoundException(id);
         }
-        User user = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        User user = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
         user.setEmail(request.getEmail());
         user.setFirstName(request.getFirstName());
         user.setLastName(request.getLastName());

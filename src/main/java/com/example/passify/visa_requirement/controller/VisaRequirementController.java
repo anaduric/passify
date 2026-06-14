@@ -22,11 +22,7 @@ public class VisaRequirementController {
     private VisaRequirementService visaRequirementService;
 
     @GetMapping
-    public ResponseEntity<List<VisaRequirementResponse>> getRequirements(
-            @RequestParam(required = false) Long fromCountryId,
-            @RequestParam(required = false) Long toCountryId,
-            @RequestParam(required = false) VisaType visaType,
-            Pageable pageable) {
+    public ResponseEntity<List<VisaRequirementResponse>> getRequirements(@RequestParam(required = false) Long fromCountryId, @RequestParam(required = false) Long toCountryId, @RequestParam(required = false) VisaType visaType, Pageable pageable) {
 
         if (fromCountryId != null && toCountryId != null) {
             return ResponseEntity.ok(List.of(visaRequirementService.getByFromAndToCountry(fromCountryId, toCountryId)));
@@ -63,8 +59,7 @@ public class VisaRequirementController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<VisaRequirementResponse> updateRequirement(@PathVariable Long id,
-                                                                     @Valid @RequestBody VisaRequirementRequest request) {
+    public ResponseEntity<VisaRequirementResponse> updateRequirement(@PathVariable Long id, @Valid @RequestBody VisaRequirementRequest request) {
         return ResponseEntity.ok(visaRequirementService.updateRequirement(id, request));
     }
 

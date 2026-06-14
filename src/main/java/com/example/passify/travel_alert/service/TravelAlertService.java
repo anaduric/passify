@@ -44,8 +44,7 @@ public class TravelAlertService {
     }
 
     public TravelAlertResponse getAlertById(Long id) {
-        TravelAlert alert = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        TravelAlert alert = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
         return mapper.toResponse(alert);
     }
 
@@ -70,8 +69,7 @@ public class TravelAlertService {
             throw new InvalidDateRangeException();
         }
 
-        Country country = countryRepository.findById(request.getCountryId())
-                .orElseThrow(() -> new ResourceNotFoundException(request.getCountryId()));
+        Country country = countryRepository.findById(request.getCountryId()).orElseThrow(() -> new ResourceNotFoundException(request.getCountryId()));
 
         TravelAlert alert = mapper.toEntity(request);
         alert.setCountry(country);
@@ -85,8 +83,7 @@ public class TravelAlertService {
     }
 
     public TravelAlertResponse updateAlert(Long id, TravelAlertRequest request) {
-        TravelAlert alert = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        TravelAlert alert = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
 
         if (request.getValidFrom().isAfter(request.getValidUntil())) {
             throw new InvalidDateRangeException();

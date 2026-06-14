@@ -24,29 +24,24 @@ public class TripEntryController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TripEntryResponse> getEntryById(@PathVariable Long tripId,
-                                                          @PathVariable Long id) {
+    public ResponseEntity<TripEntryResponse> getEntryById(@PathVariable Long tripId, @PathVariable Long id) {
         return ResponseEntity.ok(tripEntryService.getEntryById(tripId, id));
     }
 
     @PostMapping
-    public ResponseEntity<TripEntryResponse> createEntry(@PathVariable Long tripId,
-                                                         @Valid @RequestBody TripEntryRequest request) {
+    public ResponseEntity<TripEntryResponse> createEntry(@PathVariable Long tripId, @Valid @RequestBody TripEntryRequest request) {
         request.setTripId(tripId);
         return ResponseEntity.status(HttpStatus.CREATED).body(tripEntryService.createEntry(request));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<TripEntryResponse> updateEntry(@PathVariable Long tripId,
-                                                         @PathVariable Long id,
-                                                         @Valid @RequestBody TripEntryRequest request) {
+    public ResponseEntity<TripEntryResponse> updateEntry(@PathVariable Long tripId, @PathVariable Long id, @Valid @RequestBody TripEntryRequest request) {
         request.setTripId(tripId);
         return ResponseEntity.ok(tripEntryService.updateEntry(tripId, id, request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteEntry(@PathVariable Long tripId,
-                                            @PathVariable Long id) {
+    public ResponseEntity<Void> deleteEntry(@PathVariable Long tripId, @PathVariable Long id) {
         tripEntryService.deleteEntry(tripId, id);
         return ResponseEntity.noContent().build();
     }

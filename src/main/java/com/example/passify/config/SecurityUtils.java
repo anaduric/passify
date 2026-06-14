@@ -8,9 +8,7 @@ import org.springframework.stereotype.Component;
 public class SecurityUtils {
 
     public User getCurrentUser() {
-        return (User) SecurityContextHolder.getContext()
-                .getAuthentication()
-                .getPrincipal();
+        return (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
 
     public Long getCurrentUserId() {
@@ -22,7 +20,6 @@ public class SecurityUtils {
     }
 
     public boolean isAdmin() {
-        return getCurrentUser().getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        return getCurrentUser().getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 }

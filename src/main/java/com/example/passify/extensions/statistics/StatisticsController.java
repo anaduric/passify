@@ -12,38 +12,38 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/statistics")
-public class StatsController {
+public class StatisticsController {
 
     @Autowired
-    private StatsService statsService;
+    private StatisticsService statisticsService;
 
     @GetMapping("/countries/most-visited")
     public ResponseEntity<List<Map<String, Object>>> getMostVisitedCountries() {
-        return ResponseEntity.ok(statsService.getMostVisitedCountries());
+        return ResponseEntity.ok(statisticsService.getMostVisitedCountries());
     }
 
     @GetMapping("/reviews/top-rated")
     public ResponseEntity<List<Map<String, Object>>> getTopRatedCountries() {
-        return ResponseEntity.ok(statsService.getTopRatedCountries());
+        return ResponseEntity.ok(statisticsService.getTopRatedCountries());
     }
 
     @GetMapping("/trips/average-budget")
     public ResponseEntity<Map<String, Object>> getAverageTripBudget() {
-        return ResponseEntity.ok(statsService.getAverageTripBudget());
+        return ResponseEntity.ok(statisticsService.getAverageTripBudget());
     }
 
     @GetMapping("/passports/power-ranking")
     public ResponseEntity<List<Map<String, Object>>> getPassportPowerRanking() {
-        return ResponseEntity.ok(statsService.getPassportPowerRanking());
+        return ResponseEntity.ok(statisticsService.getPassportPowerRanking());
     }
 
     @GetMapping("/trips/by-status")
     public ResponseEntity<List<Map<String, Object>>> getTripCountByStatus() {
-        return ResponseEntity.ok(statsService.getTripCountByStatus());
+        return ResponseEntity.ok(statisticsService.getTripCountByStatus());
     }
 
     @GetMapping("/countries/reachable")
     public ResponseEntity<List<Map<String, Object>>> getReachableCountries(@RequestParam String passport) {
-        return ResponseEntity.ok(statsService.getReachableCountries(passport));
+        return ResponseEntity.ok(statisticsService.getReachableCountries(passport));
     }
 }

@@ -49,8 +49,7 @@ public class CountryController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<CountryResponse> updateCountry(@PathVariable Long id,
-                                                         @Valid @RequestBody CountryRequest request) {
+    public ResponseEntity<CountryResponse> updateCountry(@PathVariable Long id, @Valid @RequestBody CountryRequest request) {
         return ResponseEntity.ok(countryService.updateCountry(id, request));
     }
 

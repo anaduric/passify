@@ -45,22 +45,19 @@ public class TagController {
     }
 
     @PostMapping("/country/{countryId}/add/{tagId}")
-    public ResponseEntity<Void> addTagToCountry(@PathVariable Long countryId,
-                                                @PathVariable Long tagId) {
+    public ResponseEntity<Void> addTagToCountry(@PathVariable Long countryId, @PathVariable Long tagId) {
         tagService.addTagToCountry(countryId, tagId);
         return ResponseEntity.ok().build();
     }
 
     @DeleteMapping("/country/{countryId}/remove/{tagId}")
-    public ResponseEntity<Void> removeTagFromCountry(@PathVariable Long countryId,
-                                                     @PathVariable Long tagId) {
+    public ResponseEntity<Void> removeTagFromCountry(@PathVariable Long countryId, @PathVariable Long tagId) {
         tagService.removeTagFromCountry(countryId, tagId);
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<TagResponse> updateTag(@PathVariable Long id,
-                                                 @Valid @RequestBody TagRequest request) {
+    public ResponseEntity<TagResponse> updateTag(@PathVariable Long id, @Valid @RequestBody TagRequest request) {
         return ResponseEntity.ok(tagService.updateTag(id, request));
     }
 

@@ -67,8 +67,7 @@ public class TripService {
     }
 
     public TripResponse getTripById(Long id) {
-        Trip trip = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        Trip trip = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
 
         if (securityUtils.getCurrentUserId() != null && !securityUtils.isAdmin() && !trip.getUser().getId().equals(securityUtils.getCurrentUserId())) {
             throw new UnauthorizedAccessException("Sicherheitsverletzung: Du darfst diesen Trip nicht einsehen!");
@@ -102,8 +101,7 @@ public class TripService {
             throw new UnauthorizedAccessException("Sicherheitsverletzung: Du darfst keine Trips für andere User erstellen!");
         }
 
-        User user = userRepository.findById(request.getUserId())
-                .orElseThrow(() -> new ResourceNotFoundException(request.getUserId()));
+        User user = userRepository.findById(request.getUserId()).orElseThrow(() -> new ResourceNotFoundException(request.getUserId()));
 
         Trip trip = mapper.toEntity(request);
         trip.setUser(user);
@@ -116,8 +114,7 @@ public class TripService {
     }
 
     public TripResponse updateTrip(Long id, TripRequest request) {
-        Trip trip = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        Trip trip = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
 
         if (securityUtils.getCurrentUserId() != null && !securityUtils.isAdmin() && !trip.getUser().getId().equals(securityUtils.getCurrentUserId())) {
             throw new UnauthorizedAccessException("Sicherheitsverletzung: Du darfst diesen Trip nicht bearbeiten!");
@@ -139,8 +136,7 @@ public class TripService {
     }
 
     public void deleteTrip(Long id) {
-        Trip trip = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        Trip trip = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
 
         if (securityUtils.getCurrentUserId() != null && !securityUtils.isAdmin()) {
             throw new UnauthorizedAccessException("Sicherheitsverletzung: Als Benutzer darfst du keine Trips löschen. Bitte storniere den Trip stattdessen durch eine Statusänderung!");

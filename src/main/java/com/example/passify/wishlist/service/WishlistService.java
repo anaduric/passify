@@ -50,11 +50,9 @@ public class WishlistService {
     }
 
     public WishlistResponse getWishlistEntryById(Long id) {
-        Wishlist wishlist = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        Wishlist wishlist = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
 
-        if (!securityUtils.isAdmin() &&
-                !wishlist.getUser().getId().equals(securityUtils.getCurrentUserId())) {
+        if (!securityUtils.isAdmin() && !wishlist.getUser().getId().equals(securityUtils.getCurrentUserId())) {
             throw new ResourceNotFoundException(id);
         }
         return mapper.toResponse(wishlist);
@@ -83,11 +81,9 @@ public class WishlistService {
             throw new DuplicateWishlistEntryException(request.getUserId(), request.getCountryId());
         }
 
-        User user = userRepository.findById(request.getUserId())
-                .orElseThrow(() -> new ResourceNotFoundException(request.getUserId()));
+        User user = userRepository.findById(request.getUserId()).orElseThrow(() -> new ResourceNotFoundException(request.getUserId()));
 
-        Country country = countryRepository.findById(request.getCountryId())
-                .orElseThrow(() -> new ResourceNotFoundException(request.getCountryId()));
+        Country country = countryRepository.findById(request.getCountryId()).orElseThrow(() -> new ResourceNotFoundException(request.getCountryId()));
 
         Wishlist wishlist = mapper.toEntity(request);
         wishlist.setUser(user);
@@ -101,11 +97,9 @@ public class WishlistService {
     }
 
     public WishlistResponse updateWishlistEntry(Long id, WishlistRequest request) {
-        Wishlist wishlist = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        Wishlist wishlist = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
 
-        if (!securityUtils.isAdmin() &&
-                !wishlist.getUser().getId().equals(securityUtils.getCurrentUserId())) {
+        if (!securityUtils.isAdmin() && !wishlist.getUser().getId().equals(securityUtils.getCurrentUserId())) {
             throw new ResourceNotFoundException(id);
         }
 
@@ -121,11 +115,9 @@ public class WishlistService {
     }
 
     public void removeFromWishlist(Long id) {
-        Wishlist wishlist = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        Wishlist wishlist = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
 
-        if (!securityUtils.isAdmin() &&
-                !wishlist.getUser().getId().equals(securityUtils.getCurrentUserId())) {
+        if (!securityUtils.isAdmin() && !wishlist.getUser().getId().equals(securityUtils.getCurrentUserId())) {
             throw new ResourceNotFoundException(id);
         }
         repository.deleteById(id);

@@ -24,8 +24,7 @@ public class PassportController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<PassportResponse> getPassportById(@PathVariable Long userId,
-                                                            @PathVariable Long id) {
+    public ResponseEntity<PassportResponse> getPassportById(@PathVariable Long userId, @PathVariable Long id) {
         return ResponseEntity.ok(passportService.getPassportById(userId, id));
     }
 
@@ -35,23 +34,19 @@ public class PassportController {
     }
 
     @PostMapping
-    public ResponseEntity<PassportResponse> createPassport(@PathVariable Long userId,
-                                                           @Valid @RequestBody PassportRequest request) {
+    public ResponseEntity<PassportResponse> createPassport(@PathVariable Long userId, @Valid @RequestBody PassportRequest request) {
         request.setUserId(userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(passportService.createPassport(userId, request));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<PassportResponse> updatePassport(@PathVariable Long userId,
-                                                           @PathVariable Long id,
-                                                           @Valid @RequestBody PassportRequest request) {
+    public ResponseEntity<PassportResponse> updatePassport(@PathVariable Long userId, @PathVariable Long id, @Valid @RequestBody PassportRequest request) {
         request.setUserId(userId);
         return ResponseEntity.ok(passportService.updatePassport(userId, id, request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletePassport(@PathVariable Long userId,
-                                               @PathVariable Long id) {
+    public ResponseEntity<Void> deletePassport(@PathVariable Long userId, @PathVariable Long id) {
         passportService.deletePassport(userId, id);
         return ResponseEntity.noContent().build();
     }

@@ -13,10 +13,13 @@ import java.util.Map;
 @Repository
 public interface ReviewRepository extends JpaRepository<Review, Long> {
     List<Review> findByUserId(Long userId);
+
     boolean existsByUserIdAndCountryId(Long userId, Long countryId);
+
     List<Review> findByCountryIdOrderByCreatedAtDesc(Long countryId);
 
     Page<Review> findByCountryId(Long countryId, Pageable pageable);
+
     Page<Review> findByCountryIdAndRating(Long countryId, Integer rating, Pageable pageable);
 
     @Query("SELECT r.country.name as countryName, AVG(r.rating) as averageRating, COUNT(r) as reviewCount " +

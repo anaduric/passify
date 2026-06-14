@@ -43,8 +43,7 @@ public class TagService {
     }
 
     public TagResponse getTagById(Long id) {
-        Tag tag = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        Tag tag = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
         return mapper.toResponse(tag);
     }
 
@@ -63,8 +62,7 @@ public class TagService {
     }
 
     public TagResponse updateTag(Long id, TagRequest request) {
-        Tag tag = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        Tag tag = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
 
         tag.setName(request.getName());
         tag.setCategory(request.getCategory());
@@ -78,8 +76,7 @@ public class TagService {
 
     @Transactional
     public void deleteTag(Long id) {
-        Tag tag = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        Tag tag = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
 
         if (!tag.getCountries().isEmpty())
             throw new EntityInUseException("Tag", "Tag ist noch " + tag.getCountries().size() + " Ländern zugewiesen! Bitte zuerst den Tag von allen Ländern entfernen.");
@@ -92,11 +89,9 @@ public class TagService {
 
     @Transactional
     public void addTagToCountry(Long countryId, Long tagId) {
-        Country country = countryRepository.findById(countryId)
-                .orElseThrow(() -> new ResourceNotFoundException(countryId));
+        Country country = countryRepository.findById(countryId).orElseThrow(() -> new ResourceNotFoundException(countryId));
 
-        Tag tag = repository.findById(tagId)
-                .orElseThrow(() -> new ResourceNotFoundException(tagId));
+        Tag tag = repository.findById(tagId).orElseThrow(() -> new ResourceNotFoundException(tagId));
 
         if (!country.getTags().contains(tag)) {
             country.getTags().add(tag);
@@ -109,11 +104,9 @@ public class TagService {
 
     @Transactional
     public void removeTagFromCountry(Long countryId, Long tagId) {
-        Country country = countryRepository.findById(countryId)
-                .orElseThrow(() -> new ResourceNotFoundException(countryId));
+        Country country = countryRepository.findById(countryId).orElseThrow(() -> new ResourceNotFoundException(countryId));
 
-        Tag tag = repository.findById(tagId)
-                .orElseThrow(() -> new ResourceNotFoundException(tagId));
+        Tag tag = repository.findById(tagId).orElseThrow(() -> new ResourceNotFoundException(tagId));
 
         if (country.getTags().contains(tag)) {
             country.getTags().remove(tag);
@@ -125,8 +118,7 @@ public class TagService {
     }
 
     public List<TagResponse> getTagsByCountry(Long countryId) {
-        Country country = countryRepository.findById(countryId)
-                .orElseThrow(() -> new ResourceNotFoundException(countryId));
+        Country country = countryRepository.findById(countryId).orElseThrow(() -> new ResourceNotFoundException(countryId));
 
         return mapper.toResponseList(country.getTags());
     }

@@ -65,8 +65,7 @@ public class CountryService {
     }
 
     public CountryResponse getCountryById(Long id) {
-        Country country = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        Country country = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
         return mapper.toResponse(country);
     }
 
@@ -81,8 +80,7 @@ public class CountryService {
     }
 
     public CountryResponse updateCountry(Long id, CountryRequest request) {
-        Country country = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        Country country = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
 
         country.setName(request.getName());
         country.setIsoCode(request.getIsoCode());
@@ -116,8 +114,7 @@ public class CountryService {
             throw new EntityInUseException("Country", "Es existieren noch Passports für dieses Land!");
         if (wishlistRepository.existsByCountryId(id))
             throw new EntityInUseException("Country", "Es existieren noch Wishlist-Einträge für dieses Land!");
-        if (visaRequirementRepository.existsByFromCountryId(id) ||
-                visaRequirementRepository.existsByToCountryId(id))
+        if (visaRequirementRepository.existsByFromCountryId(id) || visaRequirementRepository.existsByToCountryId(id))
             throw new EntityInUseException("Country", "Es existieren noch VisaRequirements für dieses Land!");
 
         repository.deleteById(id);
@@ -141,9 +138,7 @@ public class CountryService {
     }
 
     public List<CountryResponse> getCountriesByContinentAndName(Continent continent, String name, Pageable pageable) {
-        return mapper.toResponseList(
-                repository.findByContinentAndNameContainingIgnoreCase(continent, name, pageable).getContent()
-        );
+        return mapper.toResponseList(repository.findByContinentAndNameContainingIgnoreCase(continent, name, pageable).getContent());
     }
 
     public List<CountryResponse> getCountriesByContinent(Continent continent, Pageable pageable) {

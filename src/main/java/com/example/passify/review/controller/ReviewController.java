@@ -51,8 +51,7 @@ public class ReviewController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ReviewResponse> updateReview(@PathVariable Long id,
-                                                       @Valid @RequestBody ReviewRequest request) {
+    public ResponseEntity<ReviewResponse> updateReview(@PathVariable Long id, @Valid @RequestBody ReviewRequest request) {
         return ResponseEntity.ok(reviewService.updateReview(id, request));
     }
 

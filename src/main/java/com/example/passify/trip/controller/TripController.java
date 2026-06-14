@@ -51,8 +51,7 @@ public class TripController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<TripResponse> updateTrip(@PathVariable Long id,
-                                                   @Valid @RequestBody TripRequest request) {
+    public ResponseEntity<TripResponse> updateTrip(@PathVariable Long id, @Valid @RequestBody TripRequest request) {
         return ResponseEntity.ok(tripService.updateTrip(id, request));
     }
 

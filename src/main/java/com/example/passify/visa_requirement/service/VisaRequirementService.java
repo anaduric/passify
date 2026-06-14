@@ -45,8 +45,7 @@ public class VisaRequirementService {
     }
 
     public VisaRequirementResponse getById(Long id) {
-        VisaRequirement requirement = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        VisaRequirement requirement = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
         return mapper.toResponse(requirement);
     }
 
@@ -67,8 +66,7 @@ public class VisaRequirementService {
     }
 
     public VisaRequirementResponse getByFromAndToCountry(Long fromCountryId, Long toCountryId) {
-        VisaRequirement requirement = repository.findByFromCountryIdAndToCountryId(fromCountryId, toCountryId)
-                .orElseThrow(() -> new ResourceNotFoundException(fromCountryId));
+        VisaRequirement requirement = repository.findByFromCountryIdAndToCountryId(fromCountryId, toCountryId).orElseThrow(() -> new ResourceNotFoundException(fromCountryId));
         return mapper.toResponse(requirement);
     }
 
@@ -77,17 +75,13 @@ public class VisaRequirementService {
             throw new SameCountryException();
         }
 
-        if (repository.existsByFromCountryIdAndToCountryId(
-                request.getFromCountryId(), request.getToCountryId())) {
-            throw new DuplicateVisaRequirementException(
-                    request.getFromCountryId(), request.getToCountryId());
+        if (repository.existsByFromCountryIdAndToCountryId(request.getFromCountryId(), request.getToCountryId())) {
+            throw new DuplicateVisaRequirementException(request.getFromCountryId(), request.getToCountryId());
         }
 
-        Country fromCountry = countryRepository.findById(request.getFromCountryId())
-                .orElseThrow(() -> new ResourceNotFoundException(request.getFromCountryId()));
+        Country fromCountry = countryRepository.findById(request.getFromCountryId()).orElseThrow(() -> new ResourceNotFoundException(request.getFromCountryId()));
 
-        Country toCountry = countryRepository.findById(request.getToCountryId())
-                .orElseThrow(() -> new ResourceNotFoundException(request.getToCountryId()));
+        Country toCountry = countryRepository.findById(request.getToCountryId()).orElseThrow(() -> new ResourceNotFoundException(request.getToCountryId()));
 
         VisaRequirement requirement = mapper.toEntity(request);
         requirement.setFromCountry(fromCountry);
@@ -102,8 +96,7 @@ public class VisaRequirementService {
     }
 
     public VisaRequirementResponse updateRequirement(Long id, VisaRequirementRequest request) {
-        VisaRequirement requirement = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(id));
+        VisaRequirement requirement = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
 
         if (request.getFromCountryId().equals(request.getToCountryId())) {
             throw new SameCountryException();

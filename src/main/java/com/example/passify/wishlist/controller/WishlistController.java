@@ -25,41 +25,34 @@ public class WishlistController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<WishlistResponse> getWishlistEntryById(@PathVariable Long userId,
-                                                                 @PathVariable Long id) {
+    public ResponseEntity<WishlistResponse> getWishlistEntryById(@PathVariable Long userId, @PathVariable Long id) {
         return ResponseEntity.ok(wishlistService.getWishlistEntryById(id));
     }
 
     @GetMapping("/by-priority")
-    public ResponseEntity<List<WishlistResponse>> getByPriority(@PathVariable Long userId,
-                                                                @RequestParam Priority priority) {
+    public ResponseEntity<List<WishlistResponse>> getByPriority(@PathVariable Long userId, @RequestParam Priority priority) {
         return ResponseEntity.ok(wishlistService.getByUserAndPriority(userId, priority));
     }
 
     @GetMapping("/by-year")
-    public ResponseEntity<List<WishlistResponse>> getByTargetYear(@PathVariable Long userId,
-                                                                  @RequestParam Integer targetYear) {
+    public ResponseEntity<List<WishlistResponse>> getByTargetYear(@PathVariable Long userId, @RequestParam Integer targetYear) {
         return ResponseEntity.ok(wishlistService.getByUserAndTargetYear(userId, targetYear));
     }
 
     @PostMapping
-    public ResponseEntity<WishlistResponse> addToWishlist(@PathVariable Long userId,
-                                                          @Valid @RequestBody WishlistRequest request) {
+    public ResponseEntity<WishlistResponse> addToWishlist(@PathVariable Long userId, @Valid @RequestBody WishlistRequest request) {
         request.setUserId(userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(wishlistService.addToWishlist(request));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<WishlistResponse> updateWishlistEntry(@PathVariable Long userId,
-                                                                @PathVariable Long id,
-                                                                @Valid @RequestBody WishlistRequest request) {
+    public ResponseEntity<WishlistResponse> updateWishlistEntry(@PathVariable Long userId, @PathVariable Long id, @Valid @RequestBody WishlistRequest request) {
         request.setUserId(userId);
         return ResponseEntity.ok(wishlistService.updateWishlistEntry(id, request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> removeFromWishlist(@PathVariable Long userId,
-                                                   @PathVariable Long id) {
+    public ResponseEntity<Void> removeFromWishlist(@PathVariable Long userId, @PathVariable Long id) {
         wishlistService.removeFromWishlist(id);
         return ResponseEntity.noContent().build();
     }

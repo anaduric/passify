@@ -42,25 +42,17 @@ public class VisaApplicationController {
     }
 
     @GetMapping("/user/{userId}/by-status")
-    public ResponseEntity<List<VisaApplicationResponse>> getByUserAndStatus(
-            @PathVariable Long userId,
-            @RequestParam ApplicationStatus status) {
+    public ResponseEntity<List<VisaApplicationResponse>> getByUserAndStatus(@PathVariable Long userId, @RequestParam ApplicationStatus status) {
         return ResponseEntity.ok(visaApplicationService.getApplicationsByUserAndStatus(userId, status));
     }
 
     @PostMapping
-    public ResponseEntity<VisaApplicationResponse> createApplication(
-            @Valid @RequestBody VisaApplicationRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(visaApplicationService.createApplication(request));
+    public ResponseEntity<VisaApplicationResponse> createApplication(@Valid @RequestBody VisaApplicationRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(visaApplicationService.createApplication(request));
     }
 
     @PatchMapping("/{id}/status")
-    public ResponseEntity<VisaApplicationResponse> updateStatus(
-            @PathVariable Long id,
-            @RequestParam ApplicationStatus status,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate approvalDate,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate expiryDate) {
+    public ResponseEntity<VisaApplicationResponse> updateStatus(@PathVariable Long id, @RequestParam ApplicationStatus status, @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate approvalDate, @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate expiryDate) {
         return ResponseEntity.ok(visaApplicationService.updateStatus(id, status, approvalDate, expiryDate));
     }
 
