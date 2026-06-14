@@ -304,37 +304,49 @@ public class PassifyApplication implements CommandLineRunner {
 
         System.out.println("\nDatabase seeded with initial trip entries!\n");
 
-        val passportM = passportService.createPassport(new PassportRequest(
+        val passportM = passportService.createPassport(
                 max.getId(),
-                austria.getId(),
-                "P12345678",
-                LocalDate.of(2030, 5, 15),
-                true
-        ));
+                new PassportRequest(
+                        max.getId(),
+                        austria.getId(),
+                        "P12345678",
+                        LocalDate.of(2030, 5, 15),
+                        true
+                )
+        );
 
-        val passportAnna = passportService.createPassport(new PassportRequest(
+        val passportAnna = passportService.createPassport(
                 anna.getId(),
-                japan.getId(),
-                "TK9876543",
-                LocalDate.of(2028, 3, 20),
-                true
-        ));
+                new PassportRequest(
+                        anna.getId(),
+                        japan.getId(),
+                        "TK9876543",
+                        LocalDate.of(2028, 3, 20),
+                        true
+                )
+        );
 
-        val passportJohn = passportService.createPassport(new PassportRequest(
+        val passportJohn = passportService.createPassport(
                 john.getId(),
-                usa.getId(),
-                "US7766554",
-                LocalDate.of(2032, 11, 12),
-                true
-        ));
+                new PassportRequest(
+                        john.getId(),
+                        usa.getId(),
+                        "US7766554",
+                        LocalDate.of(2032, 11, 12),
+                        true
+                )
+        );
 
-        val passportElena = passportService.createPassport(new PassportRequest(
+        val passportElena = passportService.createPassport(
                 elena.getId(),
-                austria.getId(),
-                "P87654321",
-                LocalDate.of(2031, 8, 24),
-                true
-        ));
+                new PassportRequest(
+                        elena.getId(),
+                        austria.getId(),
+                        "P87654321",
+                        LocalDate.of(2031, 8, 24),
+                        true
+                )
+        );
 
         System.out.println("\nDatabase seeded with initial passports!\n");
 

@@ -21,10 +21,7 @@ public class TripController {
     private TripService tripService;
 
     @GetMapping
-    public ResponseEntity<List<TripResponse>> getAllTrips(
-            @RequestParam(required = false) Status status,
-            @RequestParam(required = false) Long userId,
-            Pageable pageable) {
+    public ResponseEntity<List<TripResponse>> getAllTrips(@RequestParam(required = false) Status status, @RequestParam(required = false) Long userId, Pageable pageable) {
         return ResponseEntity.ok(tripService.getAllTrips(status, userId, pageable));
     }
 

@@ -7,6 +7,7 @@ import com.example.passify.country.model.entity.Country;
 import com.example.passify.country.repository.CountryRepository;
 import com.example.passify.exception.DuplicateWishlistEntryException;
 import com.example.passify.exception.ResourceNotFoundException;
+import com.example.passify.exception.UnauthorizedAccessException;
 import com.example.passify.user.model.entity.User;
 import com.example.passify.user.repository.UserRepository;
 import com.example.passify.wishlist.mapper.WishlistMapper;
@@ -74,6 +75,10 @@ public class WishlistService {
     }
 
     public WishlistResponse addToWishlist(WishlistRequest request) {
+        if (securityUtils.getCurrentUserId() != null && !securityUtils.isAdmin() && !request.getUserId().equals(securityUtils.getCurrentUserId())) {
+            throw new UnauthorizedAccessException("Sicherheitsverletzung: Du darfst keine Wunschzettel-Einträge für andere User erstellen!");
+        }
+
         if (repository.existsByUserIdAndCountryId(request.getUserId(), request.getCountryId())) {
             throw new DuplicateWishlistEntryException(request.getUserId(), request.getCountryId());
         }
@@ -90,7 +95,7 @@ public class WishlistService {
 
         Wishlist saved = repository.save(wishlist);
 
-        activityLogService.log(securityUtils.getCurrentUserId(), Action.CREATED, "Visa Application", String.valueOf(saved.getId()));
+        activityLogService.log(securityUtils.getCurrentUserId(), Action.CREATED, "Wishlist", String.valueOf(saved.getId()));
 
         return mapper.toResponse(saved);
     }
@@ -110,7 +115,7 @@ public class WishlistService {
 
         Wishlist saved = repository.save(wishlist);
 
-        activityLogService.log(securityUtils.getCurrentUserId(), Action.UPDATED, "Visa Application", String.valueOf(saved.getId()));
+        activityLogService.log(securityUtils.getCurrentUserId(), Action.UPDATED, "Wishlist", String.valueOf(saved.getId()));
 
         return mapper.toResponse(saved);
     }
@@ -124,6 +129,7 @@ public class WishlistService {
             throw new ResourceNotFoundException(id);
         }
         repository.deleteById(id);
-        activityLogService.log(securityUtils.getCurrentUserId(), Action.DELETED, "Visa Application", String.valueOf(id));
+
+        activityLogService.log(securityUtils.getCurrentUserId(), Action.DELETED, "Wishlist", String.valueOf(id));
     }
 }

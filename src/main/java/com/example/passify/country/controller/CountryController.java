@@ -25,12 +25,15 @@ public class CountryController {
         if (continent != null && name != null) {
             return ResponseEntity.ok(countryService.getCountriesByContinentAndName(continent, name, pageable));
         }
+
         if (continent != null) {
             return ResponseEntity.ok(countryService.getCountriesByContinent(continent, pageable));
         }
+
         if (name != null) {
             return ResponseEntity.ok(countryService.searchCountries(name, pageable));
         }
+
         return ResponseEntity.ok(countryService.getAllCountries(pageable));
     }
 

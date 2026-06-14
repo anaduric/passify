@@ -23,4 +23,6 @@ public interface TripRepository extends JpaRepository<Trip, Long> {
     Double findAverageBudget();
 
     long countByStatus(Status status);
+
+    boolean existsByUserId(Long id);
 }

@@ -22,4 +22,8 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     @Query("SELECT r.country.name as countryName, AVG(r.rating) as averageRating, COUNT(r) as reviewCount " +
             "FROM Review r GROUP BY r.country.name ORDER BY averageRating DESC")
     List<Map<String, Object>> findTopRatedCountries();
+
+    boolean existsByCountryId(Long id);
+
+    boolean existsByUserId(Long id);
 }

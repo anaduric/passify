@@ -7,6 +7,7 @@ import com.example.passify.country.model.entity.Country;
 import com.example.passify.country.repository.CountryRepository;
 import com.example.passify.exception.DuplicateReviewException;
 import com.example.passify.exception.ResourceNotFoundException;
+import com.example.passify.exception.UnauthorizedAccessException;
 import com.example.passify.review.mapper.ReviewMapper;
 import com.example.passify.review.model.dto.ReviewRequest;
 import com.example.passify.review.model.dto.ReviewResponse;
@@ -35,8 +36,10 @@ public class ReviewService {
 
     @Autowired
     private CountryRepository countryRepository;
+
     @Autowired
     private ActivityLogService activityLogService;
+
     @Autowired
     private SecurityUtils securityUtils;
 
@@ -59,6 +62,10 @@ public class ReviewService {
     }
 
     public ReviewResponse createReview(ReviewRequest request) {
+        if (securityUtils.getCurrentUserId() != null && !securityUtils.isAdmin() && !request.getUserId().equals(securityUtils.getCurrentUserId())) {
+            throw new UnauthorizedAccessException("Sicherheitsverletzung: Du darfst keine Reviews im Namen eines anderen Users erstellen!");
+        }
+
         if (repository.existsByUserIdAndCountryId(request.getUserId(), request.getCountryId())) {
             throw new DuplicateReviewException(request.getUserId(), request.getCountryId());
         }
@@ -85,6 +92,10 @@ public class ReviewService {
         Review review = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(id));
 
+        if (!securityUtils.isAdmin() && !review.getUser().getId().equals(securityUtils.getCurrentUserId())) {
+            throw new UnauthorizedAccessException("Du bist nicht berechtigt, dieses Review zu bearbeiten!");
+        }
+
         review.setRating(request.getRating());
         review.setTitle(request.getTitle());
         review.setContent(request.getContent());
@@ -98,7 +109,13 @@ public class ReviewService {
     }
 
     public void deleteReview(Long id) {
-        if (!repository.existsById(id)) throw new ResourceNotFoundException(id);
+        Review review = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(id));
+
+        if (!securityUtils.isAdmin() && !review.getUser().getId().equals(securityUtils.getCurrentUserId())) {
+            throw new UnauthorizedAccessException("Du bist nicht berechtigt, dieses Review zu löschen!");
+        }
+
         repository.deleteById(id);
 
         activityLogService.log(securityUtils.getCurrentUserId(), Action.DELETED, "Reviews", String.valueOf(id));

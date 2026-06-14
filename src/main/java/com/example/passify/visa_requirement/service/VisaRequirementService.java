@@ -1,5 +1,8 @@
 package com.example.passify.visa_requirement.service;
 
+import com.example.passify.activity_log.model.entity.Action;
+import com.example.passify.activity_log.service.ActivityLogService;
+import com.example.passify.config.SecurityUtils;
 import com.example.passify.country.model.entity.Country;
 import com.example.passify.country.repository.CountryRepository;
 import com.example.passify.exception.DuplicateVisaRequirementException;
@@ -12,9 +15,12 @@ import com.example.passify.visa_requirement.model.entity.VisaRequirement;
 import com.example.passify.visa_requirement.model.entity.VisaType;
 import com.example.passify.visa_requirement.repository.VisaRequirementRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class VisaRequirementService {
@@ -28,8 +34,14 @@ public class VisaRequirementService {
     @Autowired
     private CountryRepository countryRepository;
 
-    public List<VisaRequirementResponse> getAllRequirements() {
-        return mapper.toResponseList(repository.findAll());
+    @Autowired
+    private SecurityUtils securityUtils;
+
+    @Autowired
+    private ActivityLogService activityLogService;
+
+    public List<VisaRequirementResponse> getAllRequirements(Pageable pageable) {
+        return mapper.toResponseList(repository.findAll(pageable).getContent());
     }
 
     public VisaRequirementResponse getById(Long id) {
@@ -38,16 +50,20 @@ public class VisaRequirementService {
         return mapper.toResponse(requirement);
     }
 
-    public List<VisaRequirementResponse> getByFromCountry(Long fromCountryId) {
-        return mapper.toResponseList(repository.findByFromCountryId(fromCountryId));
+    public List<VisaRequirementResponse> getByFromCountry(Long fromCountryId, Pageable pageable) {
+        return mapper.toResponseList(repository.findByFromCountryId(fromCountryId, pageable).getContent());
     }
 
-    public List<VisaRequirementResponse> getByToCountry(Long toCountryId) {
-        return mapper.toResponseList(repository.findByToCountryId(toCountryId));
+    public List<VisaRequirementResponse> getByToCountry(Long toCountryId, Pageable pageable) {
+        return mapper.toResponseList(repository.findByToCountryId(toCountryId, pageable).getContent());
     }
 
-    public List<VisaRequirementResponse> getByVisaType(VisaType visaType) {
-        return mapper.toResponseList(repository.findByVisaType(visaType));
+    public List<VisaRequirementResponse> getByVisaType(VisaType visaType, Pageable pageable) {
+        return mapper.toResponseList(repository.findByVisaType(visaType, pageable).getContent());
+    }
+
+    public List<VisaRequirementResponse> getByFromCountryAndVisaType(Long fromCountryId, VisaType visaType, Pageable pageable) {
+        return mapper.toResponseList(repository.findByFromCountryIdAndVisaType(fromCountryId, visaType, pageable).getContent());
     }
 
     public VisaRequirementResponse getByFromAndToCountry(Long fromCountryId, Long toCountryId) {
@@ -77,7 +93,12 @@ public class VisaRequirementService {
         requirement.setFromCountry(fromCountry);
         requirement.setToCountry(toCountry);
 
-        return mapper.toResponse(repository.save(requirement));
+        VisaRequirement saved = repository.save(requirement);
+
+        Long currentUserId = isSecurityContextPresent() ? securityUtils.getCurrentUserId() : null;
+        activityLogService.log(currentUserId, Action.CREATED, "Visa Requirement", String.valueOf(saved.getId()));
+
+        return mapper.toResponse(saved);
     }
 
     public VisaRequirementResponse updateRequirement(Long id, VisaRequirementRequest request) {
@@ -94,11 +115,27 @@ public class VisaRequirementService {
         requirement.setProcessingDays(request.getProcessingDays());
         requirement.setNotes(request.getNotes());
 
-        return mapper.toResponse(repository.save(requirement));
+        VisaRequirement saved = repository.save(requirement);
+
+        Long currentUserId = isSecurityContextPresent() ? securityUtils.getCurrentUserId() : null;
+        activityLogService.log(currentUserId, Action.UPDATED, "Visa Requirement", String.valueOf(saved.getId()));
+
+        return mapper.toResponse(saved);
     }
 
     public void deleteRequirement(Long id) {
         if (!repository.existsById(id)) throw new ResourceNotFoundException(id);
         repository.deleteById(id);
+
+        Long currentUserId = isSecurityContextPresent() ? securityUtils.getCurrentUserId() : null;
+        activityLogService.log(currentUserId, Action.DELETED, "Visa Requirement", String.valueOf(id));
+    }
+
+    public List<Map<String, Object>> getPassportPowerRanking() {
+        return repository.findPassportPowerRanking();
+    }
+
+    private boolean isSecurityContextPresent() {
+        return SecurityContextHolder.getContext().getAuthentication() != null;
     }
 }

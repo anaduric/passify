@@ -20,7 +20,7 @@ public class UserProfileRequest {
 
     private String profilePictureUrl;
 
-    @Size(max = 10, message = "Währung darf maximal 10 Zeichen lang sein!")
+    @NotNull(message = "Bitte gib eine bevorzugte Währung an!")
     private Currency preferredCurrency;
 
     private Boolean emailAlertsEnabled;

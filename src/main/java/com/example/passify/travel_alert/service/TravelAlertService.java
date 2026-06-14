@@ -1,5 +1,8 @@
 package com.example.passify.travel_alert.service;
 
+import com.example.passify.activity_log.model.entity.Action;
+import com.example.passify.activity_log.service.ActivityLogService;
+import com.example.passify.config.SecurityUtils;
 import com.example.passify.country.model.entity.Country;
 import com.example.passify.country.repository.CountryRepository;
 import com.example.passify.exception.InvalidDateRangeException;
@@ -12,6 +15,7 @@ import com.example.passify.travel_alert.model.entity.Severity;
 import com.example.passify.travel_alert.model.entity.TravelAlert;
 import com.example.passify.travel_alert.repository.TravelAlertRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -28,6 +32,12 @@ public class TravelAlertService {
 
     @Autowired
     private CountryRepository countryRepository;
+
+    @Autowired
+    private SecurityUtils securityUtils;
+
+    @Autowired
+    private ActivityLogService activityLogService;
 
     public List<TravelAlertResponse> getAllAlerts() {
         return mapper.toResponseList(repository.findAll());
@@ -66,7 +76,12 @@ public class TravelAlertService {
         TravelAlert alert = mapper.toEntity(request);
         alert.setCountry(country);
 
-        return mapper.toResponse(repository.save(alert));
+        TravelAlert saved = repository.save(alert);
+
+        Long currentUserId = isSecurityContextPresent() ? securityUtils.getCurrentUserId() : null;
+        activityLogService.log(currentUserId, Action.CREATED, "Travel Alert", String.valueOf(saved.getId()));
+
+        return mapper.toResponse(saved);
     }
 
     public TravelAlertResponse updateAlert(Long id, TravelAlertRequest request) {
@@ -85,12 +100,20 @@ public class TravelAlertService {
         alert.setValidFrom(request.getValidFrom());
         alert.setValidUntil(request.getValidUntil());
 
-        return mapper.toResponse(repository.save(alert));
+        TravelAlert saved = repository.save(alert);
+
+        Long currentUserId = isSecurityContextPresent() ? securityUtils.getCurrentUserId() : null;
+        activityLogService.log(currentUserId, Action.UPDATED, "Travel Alert", String.valueOf(saved.getId()));
+
+        return mapper.toResponse(saved);
     }
 
     public void deleteAlert(Long id) {
         if (!repository.existsById(id)) throw new ResourceNotFoundException(id);
         repository.deleteById(id);
+
+        Long currentUserId = isSecurityContextPresent() ? securityUtils.getCurrentUserId() : null;
+        activityLogService.log(currentUserId, Action.DELETED, "Travel Alert", String.valueOf(id));
     }
 
     public void deactivateExpiredAlerts() {
@@ -98,5 +121,9 @@ public class TravelAlertService {
         expired.forEach(alert -> alert.setIsActive(false));
         repository.saveAll(expired);
         System.out.println(expired.size() + " abgelaufene Alerts deaktiviert.");
+    }
+
+    private boolean isSecurityContextPresent() {
+        return SecurityContextHolder.getContext().getAuthentication() != null;
     }
 }

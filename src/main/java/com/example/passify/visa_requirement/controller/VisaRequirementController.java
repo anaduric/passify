@@ -6,11 +6,13 @@ import com.example.passify.visa_requirement.model.entity.VisaType;
 import com.example.passify.visa_requirement.service.VisaRequirementService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/visa-requirements")
@@ -20,8 +22,29 @@ public class VisaRequirementController {
     private VisaRequirementService visaRequirementService;
 
     @GetMapping
-    public ResponseEntity<List<VisaRequirementResponse>> getAllRequirements() {
-        return ResponseEntity.ok(visaRequirementService.getAllRequirements());
+    public ResponseEntity<List<VisaRequirementResponse>> getRequirements(
+            @RequestParam(required = false) Long fromCountryId,
+            @RequestParam(required = false) Long toCountryId,
+            @RequestParam(required = false) VisaType visaType,
+            Pageable pageable) {
+
+        if (fromCountryId != null && toCountryId != null) {
+            return ResponseEntity.ok(List.of(visaRequirementService.getByFromAndToCountry(fromCountryId, toCountryId)));
+        }
+        if (fromCountryId != null && visaType != null) {
+            return ResponseEntity.ok(visaRequirementService.getByFromCountryAndVisaType(fromCountryId, visaType, pageable));
+        }
+        if (fromCountryId != null) {
+            return ResponseEntity.ok(visaRequirementService.getByFromCountry(fromCountryId, pageable));
+        }
+        if (toCountryId != null) {
+            return ResponseEntity.ok(visaRequirementService.getByToCountry(toCountryId, pageable));
+        }
+        if (visaType != null) {
+            return ResponseEntity.ok(visaRequirementService.getByVisaType(visaType, pageable));
+        }
+
+        return ResponseEntity.ok(visaRequirementService.getAllRequirements(pageable));
     }
 
     @GetMapping("/{id}")
@@ -29,25 +52,9 @@ public class VisaRequirementController {
         return ResponseEntity.ok(visaRequirementService.getById(id));
     }
 
-    @GetMapping("/from/{fromCountryId}")
-    public ResponseEntity<List<VisaRequirementResponse>> getByFromCountry(@PathVariable Long fromCountryId) {
-        return ResponseEntity.ok(visaRequirementService.getByFromCountry(fromCountryId));
-    }
-
-    @GetMapping("/to/{toCountryId}")
-    public ResponseEntity<List<VisaRequirementResponse>> getByToCountry(@PathVariable Long toCountryId) {
-        return ResponseEntity.ok(visaRequirementService.getByToCountry(toCountryId));
-    }
-
-    @GetMapping("/check")
-    public ResponseEntity<VisaRequirementResponse> checkVisa(@RequestParam Long fromCountryId,
-                                                             @RequestParam Long toCountryId) {
-        return ResponseEntity.ok(visaRequirementService.getByFromAndToCountry(fromCountryId, toCountryId));
-    }
-
-    @GetMapping("/by-type")
-    public ResponseEntity<List<VisaRequirementResponse>> getByVisaType(@RequestParam VisaType visaType) {
-        return ResponseEntity.ok(visaRequirementService.getByVisaType(visaType));
+    @GetMapping("/ranking")
+    public ResponseEntity<List<Map<String, Object>>> getPassportPowerRanking() {
+        return ResponseEntity.ok(visaRequirementService.getPassportPowerRanking());
     }
 
     @PostMapping

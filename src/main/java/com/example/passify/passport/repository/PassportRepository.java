@@ -12,4 +12,8 @@ public interface PassportRepository extends JpaRepository<Passport, Long> {
     List<Passport> findByUserId(Long userId);
     List<Passport> findByCountryId(Long countryId);
     List<Passport> findByExpiryDateBefore(LocalDate date);
+
+    boolean existsByCountryId(Long id);
+
+    boolean existsByUserId(Long id);
 }

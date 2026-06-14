@@ -13,4 +13,8 @@ public interface WishlistRepository extends JpaRepository<Wishlist, Long> {
     List<Wishlist> findByUserIdAndPriority(Long userId, Priority priority);
     List<Wishlist> findByUserIdAndTargetYear(Long userId, Integer targetYear);
     boolean existsByUserIdAndCountryId(Long userId, Long countryId);
+
+    boolean existsByCountryId(Long id);
+
+    boolean existsByUserId(Long id);
 }

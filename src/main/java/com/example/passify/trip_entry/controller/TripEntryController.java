@@ -26,7 +26,7 @@ public class TripEntryController {
     @GetMapping("/{id}")
     public ResponseEntity<TripEntryResponse> getEntryById(@PathVariable Long tripId,
                                                           @PathVariable Long id) {
-        return ResponseEntity.ok(tripEntryService.getEntryById(id));
+        return ResponseEntity.ok(tripEntryService.getEntryById(tripId, id));
     }
 
     @PostMapping
@@ -41,13 +41,13 @@ public class TripEntryController {
                                                          @PathVariable Long id,
                                                          @Valid @RequestBody TripEntryRequest request) {
         request.setTripId(tripId);
-        return ResponseEntity.ok(tripEntryService.updateEntry(id, request));
+        return ResponseEntity.ok(tripEntryService.updateEntry(tripId, id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteEntry(@PathVariable Long tripId,
                                             @PathVariable Long id) {
-        tripEntryService.deleteEntry(id);
+        tripEntryService.deleteEntry(tripId, id);
         return ResponseEntity.noContent().build();
     }
 }

@@ -14,4 +14,6 @@ public interface VisaApplicationRepository extends JpaRepository<VisaApplication
     List<VisaApplication> findByStatus(ApplicationStatus status);
     List<VisaApplication> findByUserIdAndStatus(Long userId, ApplicationStatus status);
     List<VisaApplication> findByStatusAndExpiryDateBefore(ApplicationStatus status, LocalDate date);
+
+    boolean existsByUserId(Long id);
 }

@@ -18,4 +18,8 @@ public interface TripEntryRepository extends JpaRepository<TripEntry, Long> {
     @Query("SELECT te.country.name as countryName, COUNT(te) as visitCount " +
             "FROM TripEntry te GROUP BY te.country.name ORDER BY visitCount DESC")
     List<Map<String, Object>> findMostVisitedCountries();
+
+    boolean existsByCountryId(Long id);
+
+    boolean existsByTripId(Long id);
 }

@@ -23,7 +23,7 @@ public class ActivityLogController {
     }
 
     @GetMapping("/user/{userId}")
-    @PreAuthorize("hasRole('ADMIN') or #userId == authentication.principal.id")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<ActivityLogResponse>> getLogsByUser(@PathVariable Long userId) {
         return ResponseEntity.ok(activityLogService.getLogsByUser(userId));
     }

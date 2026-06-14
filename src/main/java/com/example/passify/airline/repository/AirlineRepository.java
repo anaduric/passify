@@ -12,4 +12,6 @@ public interface AirlineRepository extends JpaRepository<Airline, Long> {
     List<Airline> findByCountryId(Long countryId);
     List<Airline> findByIsActive(Boolean isActive);
     Optional<Airline> findByIataCode(String iataCode);
+
+    boolean existsByCountryId(Long id);
 }

@@ -41,6 +41,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/countries/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/travel-alerts/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/airlines/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/tags/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/visa-requirements/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/reviews/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/statistics/**").permitAll()
 
                         .requestMatchers(HttpMethod.POST, "/api/countries/**").hasRole("ADMIN")
@@ -58,19 +61,18 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/visa-requirements/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/visa-requirements/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/visa-requirements/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/activity-logs/**").hasRole("ADMIN")
+                        .requestMatchers("/api/activity-logs/**").hasRole("ADMIN")
 
                         .requestMatchers("/api/users/*/passports/**").authenticated()
                         .requestMatchers("/api/users/*/profile/**").authenticated()
                         .requestMatchers("/api/users/*/wishlist/**").authenticated()
 
-                        .requestMatchers(HttpMethod.GET, "/api/reviews/**").permitAll()
+                        .requestMatchers("/api/users/**").hasRole("ADMIN")
+
+                        .requestMatchers("/api/trips/**").authenticated()
+                        .requestMatchers("/api/trips/*/entries/**").authenticated()
                         .requestMatchers("/api/reviews/**").authenticated()
                         .requestMatchers("/api/visa-applications/**").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/api/visa-requirements/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/tags/**").permitAll()
-                        .requestMatchers("/api/trips/**").authenticated()
-                        .requestMatchers("/api/activity-logs/**").hasRole("ADMIN")
 
                         .anyRequest().authenticated()
                 )

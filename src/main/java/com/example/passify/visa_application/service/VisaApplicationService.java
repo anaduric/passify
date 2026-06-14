@@ -7,6 +7,7 @@ import com.example.passify.country.model.entity.Country;
 import com.example.passify.country.repository.CountryRepository;
 import com.example.passify.exception.PassportNotBelongToUserException;
 import com.example.passify.exception.ResourceNotFoundException;
+import com.example.passify.exception.UnauthorizedAccessException;
 import com.example.passify.exception.VisaNotRequiredException;
 import com.example.passify.passport.model.entity.Passport;
 import com.example.passify.passport.repository.PassportRepository;
@@ -21,6 +22,7 @@ import com.example.passify.visa_application.repository.VisaApplicationRepository
 import com.example.passify.visa_requirement.model.entity.VisaType;
 import com.example.passify.visa_requirement.repository.VisaRequirementRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -54,6 +56,10 @@ public class VisaApplicationService {
     private ActivityLogService activityLogService;
 
     public List<VisaApplicationResponse> getAllApplications() {
+        if (!isSecurityContextPresent()) {
+            return mapper.toResponseList(repository.findAll());
+        }
+
         if (securityUtils.isAdmin()) {
             return mapper.toResponseList(repository.findAll());
         }
@@ -66,7 +72,7 @@ public class VisaApplicationService {
         VisaApplication application = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(id));
 
-        if (!securityUtils.isAdmin() &&
+        if (isSecurityContextPresent() && !securityUtils.isAdmin() &&
                 !application.getUser().getId().equals(securityUtils.getCurrentUserId())) {
             throw new ResourceNotFoundException(id);
         }
@@ -74,24 +80,35 @@ public class VisaApplicationService {
     }
 
     public List<VisaApplicationResponse> getApplicationsByUser(Long userId) {
-        if (!securityUtils.isAdmin() && !securityUtils.getCurrentUserId().equals(userId)) {
+        if (isSecurityContextPresent() && !securityUtils.isAdmin() && !securityUtils.getCurrentUserId().equals(userId)) {
             throw new ResourceNotFoundException(userId);
         }
         return mapper.toResponseList(repository.findByUserId(userId));
     }
 
     public List<VisaApplicationResponse> getApplicationsByStatus(ApplicationStatus status) {
+        if (isSecurityContextPresent() && !securityUtils.isAdmin()) {
+            throw new UnauthorizedAccessException("Sicherheitsverletzung: Nur Administratoren dürfen globale Status-Listen einsehen!");
+        }
         return mapper.toResponseList(repository.findByStatus(status));
     }
 
     public List<VisaApplicationResponse> getApplicationsByUserAndStatus(Long userId, ApplicationStatus status) {
-        if (!securityUtils.isAdmin() && !securityUtils.getCurrentUserId().equals(userId)) {
+        if (isSecurityContextPresent() && !securityUtils.isAdmin() && !securityUtils.getCurrentUserId().equals(userId)) {
             throw new ResourceNotFoundException(userId);
         }
         return mapper.toResponseList(repository.findByUserIdAndStatus(userId, status));
     }
 
     public VisaApplicationResponse createApplication(VisaApplicationRequest request) {
+        if (isSecurityContextPresent()) {
+            if (securityUtils.getCurrentUserId() != null &&
+                    !securityUtils.isAdmin() &&
+                    !request.getUserId().equals(securityUtils.getCurrentUserId())) {
+                throw new UnauthorizedAccessException("Sicherheitsverletzung: Du darfst keine Anträge für andere Personen einreichen!");
+            }
+        }
+
         User user = userRepository.findById(request.getUserId())
                 .orElseThrow(() -> new ResourceNotFoundException(request.getUserId()));
 
@@ -119,9 +136,16 @@ public class VisaApplicationService {
         application.setPassport(passport);
         application.setCountry(country);
 
+        if (isSecurityContextPresent() && !securityUtils.isAdmin()) {
+            application.setStatus(ApplicationStatus.PENDING);
+        } else {
+            application.setStatus(request.getStatus());
+        }
+
         VisaApplication saved = repository.save(application);
 
-        activityLogService.log(securityUtils.getCurrentUserId(), Action.CREATED, "Visa Application", String.valueOf(saved.getId()));
+        Long currentUserId = isSecurityContextPresent() ? securityUtils.getCurrentUserId() : null;
+        activityLogService.log(currentUserId, Action.CREATED, "Visa Application", String.valueOf(saved.getId()));
 
         return mapper.toResponse(saved);
     }
@@ -131,9 +155,8 @@ public class VisaApplicationService {
         VisaApplication application = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(id));
 
-        if (!securityUtils.isAdmin() &&
-                !application.getUser().getId().equals(securityUtils.getCurrentUserId())) {
-            throw new ResourceNotFoundException(id);
+        if (isSecurityContextPresent() && !securityUtils.isAdmin()) {
+            throw new UnauthorizedAccessException("Sicherheitsverletzung: Nur Administratoren dürfen den Status von Visa-Anträgen ändern!");
         }
 
         application.setStatus(status);
@@ -142,7 +165,8 @@ public class VisaApplicationService {
 
         VisaApplication saved = repository.save(application);
 
-        activityLogService.log(securityUtils.getCurrentUserId(), Action.UPDATED, "Visa Application", String.valueOf(saved.getId()));
+        Long currentUserId = isSecurityContextPresent() ? securityUtils.getCurrentUserId() : null;
+        activityLogService.log(currentUserId, Action.UPDATED, "Visa Application", String.valueOf(saved.getId()));
 
         return mapper.toResponse(saved);
     }
@@ -151,12 +175,14 @@ public class VisaApplicationService {
         VisaApplication application = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(id));
 
-        if (!securityUtils.isAdmin() &&
+        if (isSecurityContextPresent() && !securityUtils.isAdmin() &&
                 !application.getUser().getId().equals(securityUtils.getCurrentUserId())) {
             throw new ResourceNotFoundException(id);
         }
         repository.deleteById(id);
-        activityLogService.log(securityUtils.getCurrentUserId(), Action.DELETED, "Visa Application", String.valueOf(id));
+
+        Long currentUserId = isSecurityContextPresent() ? securityUtils.getCurrentUserId() : null;
+        activityLogService.log(currentUserId, Action.DELETED, "Visa Application", String.valueOf(id));
     }
 
     public void expireOldApplications() {
@@ -165,5 +191,9 @@ public class VisaApplicationService {
         expired.forEach(a -> a.setStatus(ApplicationStatus.EXPIRED));
         repository.saveAll(expired);
         System.out.println(expired.size() + " Visa-Anträge auf EXPIRED gesetzt.");
+    }
+
+    private boolean isSecurityContextPresent() {
+        return SecurityContextHolder.getContext().getAuthentication() != null;
     }
 }
